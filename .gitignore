@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/raw/
+results/*.sqlite
+.venv/
+.streamlit/secrets.toml

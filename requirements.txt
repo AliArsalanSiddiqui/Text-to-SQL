@@ -1,0 +1,21 @@
+# Full environment (data loading, evaluation, stats, notebooks, app)
+pandas>=2.1
+numpy>=1.26
+scipy>=1.11
+statsmodels>=0.14
+matplotlib>=3.8
+seaborn>=0.13
+plotly>=5.18
+sqlalchemy>=2.0
+psycopg[binary]>=3.1
+requests>=2.31
+python-dotenv>=1.0
+sqlglot>=23.0          # optional extra safety check in validator (table whitelist)
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.5
+streamlit>=1.32
+pytest>=8.0
+nbformat>=5.9
+jupyter>=1.0
+tqdm>=4.66

@@ -1,0 +1,2735 @@
+config,language,run,qid,level,expected,n_tables,n_words,status,correct,attempts,retries,latency_s,llm_latency_s,db_latency_s,prompt_tokens,completion_tokens,total_tokens,n_rows,sql,message,first_error,provider,model,timestamp
+C1_full_schema,english,0,E01,easy,answer,1,6,ok,1,1,0,2.91,2.596,0.314,1000,9,1009,1,SELECT COUNT(*) AS total_orders FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:11:40
+C1_full_schema,english,0,E02,easy,answer,1,6,ok,1,1,0,2.106,1.794,0.312,996,19,1015,1,SELECT count(*) AS delivered_orders_count FROM orders WHERE order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:11:44
+C1_full_schema,english,0,M01,medium,answer,3,12,ok,1,1,0,1.557,1.14,0.418,1005,130,1135,10,"SELECT 
+    COALESCE(t.product_category_name_english, p.product_category_name) AS product_category,
+    SUM(oi.price) AS total_revenue
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+ORDER BY total_revenue DESC
+LIMIT 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:11:47
+C5_retry,roman_urdu,0,E01,easy,answer,1,6,ok,1,1,0,1.608,1.289,0.319,5084,11,5095,1,"SELECT COUNT(*) AS total_orders
+FROM orders",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:17:49
+C5_retry,roman_urdu,0,M01,medium,answer,3,12,ok,1,1,0,1.744,1.322,0.422,5093,96,5189,10,"SELECT t.product_category_name_english AS category, SUM(oi.price) AS total_revenue
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id
+JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name
+GROUP BY t.product_category_name_english
+ORDER BY total_revenue DESC
+LIMIT 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:17:53
+C5_retry,roman_urdu,0,H01,hard,answer,3,28,ok,1,1,0,3.708,3.282,0.426,5115,190,5305,5,"WITH category_revenue AS (
+  SELECT t.product_category_name_english AS category,
+         SUM(oi.price) AS cat_revenue
+  FROM order_items oi
+  JOIN products p ON p.product_id = oi.product_id
+  JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name
+  GROUP BY t.product_category_name_english
+),
+total_revenue AS (
+  SELECT SUM(cat_revenue) AS all_revenue
+  FROM category_revenue
+)
+SELECT cr.category,
+       cr.cat_revenue AS revenue,
+       100.0 * cr.cat_revenue / tr.all_revenue AS revenue_share_pct
+FROM category_revenue cr
+CROSS JOIN total_revenue tr
+ORDER BY revenue DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:17:59
+C0_names_only,roman_urdu,0,E01,easy,answer,1,6,ok,1,1,0,1.579,1.249,0.33,445,9,454,1,SELECT count(*) AS total_orders FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:21:46
+C0_names_only,roman_urdu,0,E02,easy,answer,1,6,ok,1,1,0,2.258,1.945,0.313,446,19,465,1,SELECT COUNT(*) AS total_delivered_orders FROM orders WHERE order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:21:50
+C0_names_only,roman_urdu,0,E03,easy,answer,1,5,ok,1,1,0,1.217,0.915,0.303,444,17,461,1,SELECT count(*) AS canceled_orders FROM orders WHERE order_status = 'canceled',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:21:54
+C0_names_only,roman_urdu,0,E04,easy,answer,1,4,ok,1,1,0,3.075,2.752,0.323,443,9,452,1,SELECT COUNT(*) AS total_sellers FROM sellers,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:00
+C0_names_only,roman_urdu,0,E05,easy,answer,1,9,ok,1,1,0,1.481,1.175,0.305,449,27,476,1,SELECT count(*) AS unknown_category_products FROM products WHERE product_category_name IS NULL OR product_category_name = '',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:03
+C0_names_only,roman_urdu,0,E06,easy,answer,1,6,ok,1,1,0,4.39,4.068,0.322,445,15,460,1,SELECT AVG(price) AS average_item_price FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:10
+C0_names_only,roman_urdu,0,E07,easy,answer,1,9,ok,1,1,0,2.298,1.973,0.325,450,19,469,1,SELECT price AS highest_item_price FROM order_items ORDER BY price DESC LIMIT 1,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:12
+C0_names_only,roman_urdu,0,E08,easy,answer,1,6,ok,1,1,0,2.331,1.347,0.984,444,17,461,1,SELECT AVG(review_score) AS average_review_score FROM order_reviews,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:16
+C0_names_only,roman_urdu,0,E09,easy,answer,1,7,ok,1,1,0,2.211,1.894,0.317,447,23,470,1,SELECT count(*) AS five_star_reviews_count FROM order_reviews WHERE review_score = 5,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:21
+C0_names_only,roman_urdu,0,E10,easy,answer,1,6,ok,1,1,0,1.536,1.215,0.321,445,17,462,1,SELECT count(*) AS total_sellers FROM sellers WHERE seller_state = 'SP',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:24
+C0_names_only,roman_urdu,0,E11,easy,answer,1,10,ok,1,1,0,2.639,2.216,0.423,453,9,462,5,SELECT DISTINCT payment_type FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:30
+C0_names_only,roman_urdu,0,E12,easy,answer,1,8,ok,1,1,0,1.775,1.457,0.318,449,18,467,1,SELECT SUM(payment_value) AS total_payment_value FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:33
+C0_names_only,roman_urdu,0,E13,easy,answer,1,10,ok,1,1,0,2.941,2.625,0.316,450,18,468,1,SELECT MAX(payment_installments) AS max_installments FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:38
+C0_names_only,roman_urdu,0,E14,easy,answer,1,6,ok,1,1,0,2.133,1.654,0.479,449,32,481,1,SELECT COUNT(order_id) AS total_orders FROM orders WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:42
+C0_names_only,roman_urdu,0,E15,easy,answer,1,9,ok,1,1,0,1.195,0.888,0.308,450,17,467,1,SELECT MIN(order_purchase_timestamp) AS first_order_date FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:45
+C0_names_only,roman_urdu,0,E16,easy,answer,1,7,ok,1,1,0,1.977,1.649,0.328,446,23,469,8,"SELECT order_status, COUNT(order_id) AS total_orders FROM orders GROUP BY order_status",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:50
+C0_names_only,roman_urdu,0,E17,easy,answer,1,8,ok,1,1,0,1.451,1.133,0.318,447,27,474,1,SELECT AVG(payment_installments) AS average_installments FROM order_payments WHERE payment_type = 'credit_card',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:54
+C0_names_only,roman_urdu,0,E18,easy,answer,1,9,ok,1,1,0,2.448,2.129,0.319,451,36,487,1,SELECT count(review_id) AS total_reviews_with_comment FROM order_reviews WHERE review_comment_message IS NOT NULL AND review_comment_message <> '',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:22:59
+C0_names_only,roman_urdu,0,E19,easy,answer,1,8,ok,1,1,0,1.381,1.056,0.325,448,20,468,1,SELECT SUM(freight_value) AS total_freight_value FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:23:03
+C0_names_only,roman_urdu,0,M01,medium,answer,3,12,ok,0,1,0,1.804,1.237,0.567,454,110,564,10,"SELECT t.product_category_name_english AS product_category, SUM(p.payment_value) AS total_revenue FROM order_payments p JOIN order_items i ON p.order_id = i.order_id JOIN products pr ON i.product_id = pr.product_id JOIN product_category_name_translation t ON pr.product_category_name = t.product_category_name GROUP BY t.product_category_name_english ORDER BY total_revenue DESC LIMIT 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:23:07
+C0_names_only,roman_urdu,0,M02,medium,answer,2,10,ok,1,1,0,2.101,1.54,0.562,451,76,527,27,"SELECT 
+    c.customer_state AS customer_state,
+    COUNT(o.order_id) AS total_orders
+FROM 
+    customers c
+JOIN 
+    orders o ON c.customer_id = o.customer_id
+GROUP BY 
+    c.customer_state
+ORDER BY 
+    total_orders DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:23:12
+C0_names_only,roman_urdu,0,M03,medium,answer,2,7,ok,0,1,0,1.594,1.184,0.41,446,70,516,23,"SELECT s.seller_state, SUM(p.payment_value) AS total_revenue FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id JOIN order_payments p ON oi.order_id = p.order_id GROUP BY s.seller_state ORDER BY total_revenue DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:23:16
+C0_names_only,roman_urdu,0,M04,medium,answer,2,11,ok,1,1,0,1.524,1.15,0.374,450,82,532,4,"SELECT 
+    op.payment_type AS payment_type, 
+    SUM(op.payment_value) AS total_payment_value
+FROM orders o
+JOIN order_payments op ON o.order_id = op.order_id
+WHERE o.order_status = 'delivered'
+GROUP BY op.payment_type
+ORDER BY total_payment_value DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:23:20
+C0_names_only,roman_urdu,0,M05,medium,answer,2,8,ok,1,1,0,1.926,1.454,0.472,447,45,492,1,SELECT AVG(r.review_score) AS average_review_score FROM orders o JOIN order_reviews r ON o.order_id = r.order_id WHERE o.order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:23:25
+C0_names_only,roman_urdu,0,M06,medium,answer,1,12,ok,1,1,0,1.424,1.049,0.375,460,75,535,12,"SELECT 
+    EXTRACT(MONTH FROM order_purchase_timestamp) AS month_number,
+    COUNT(order_id) AS total_orders
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+GROUP BY EXTRACT(MONTH FROM order_purchase_timestamp)
+ORDER BY month_number",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:23:28
+C0_names_only,roman_urdu,0,M07,medium,answer,1,12,ok,1,1,0,1.62,0.992,0.628,459,40,499,5,"SELECT seller_id, COUNT(DISTINCT order_id) AS total_orders
+FROM order_items
+GROUP BY seller_id
+ORDER BY total_orders DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:23:33
+C0_names_only,roman_urdu,0,M08,medium,answer,3,16,ok,1,1,0,2.394,1.983,0.411,459,90,549,5,"SELECT t.product_category_name_english AS product_category, AVG(oi.price) AS average_price FROM order_items oi JOIN products p ON oi.product_id = p.product_id JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name GROUP BY t.product_category_name_english ORDER BY average_price DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:23:38
+C0_names_only,roman_urdu,0,M09,medium,answer,3,16,ok,1,1,0,2.698,2.245,0.453,457,78,535,5,"SELECT c.customer_state, AVG(oi.freight_value) AS average_freight_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id GROUP BY c.customer_state ORDER BY average_freight_value DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:23:42
+C0_names_only,roman_urdu,0,M10,medium,answer,1,16,ok,1,1,0,1.36,1.005,0.355,457,76,533,1,"SELECT AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400) AS average_delivery_time_days
+FROM orders
+WHERE order_status = 'delivered'
+  AND order_delivered_customer_date IS NOT NULL
+  AND order_purchase_timestamp IS NOT NULL",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:23:45
+C0_names_only,roman_urdu,0,M11,medium,answer,1,10,ok,1,1,0,1.367,1.05,0.318,450,28,478,1,SELECT count(*) AS late_deliveries_count FROM orders WHERE order_delivered_customer_date > order_estimated_delivery_date,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:23:50
+C0_names_only,roman_urdu,0,M12,medium,answer,1,11,ok,1,1,0,2.224,1.366,0.859,451,38,489,1,SELECT COUNT(*) AS multiple_item_orders FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING COUNT(*) > 1) AS multi_item_subquery,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:23:55
+C0_names_only,roman_urdu,0,M13,medium,answer,3,11,ok,1,1,0,6.39,0.971,5.419,452,75,527,5,"SELECT c.customer_state, SUM(p.payment_value) AS total_payment_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_payments p ON o.order_id = p.order_id GROUP BY c.customer_state ORDER BY total_payment_value DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:24:03
+C0_names_only,roman_urdu,0,M14,medium,answer,1,11,ok,0,1,0,3.419,1.193,2.226,457,86,543,19,"SELECT t1.seller_id, SUM(t2.price + t2.freight_value) AS total_revenue FROM sellers AS t1 JOIN order_items AS t2 ON t1.seller_id = t2.seller_id GROUP BY t1.seller_id HAVING SUM(t2.price + t2.freight_value) > 100000",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:24:07
+C0_names_only,roman_urdu,0,M15,medium,answer,2,13,ok,0,1,0,3.863,1.445,2.418,461,131,592,10,"SELECT 
+    EXTRACT(MONTH FROM o.order_delivered_customer_date) AS month,
+    SUM(p.payment_value) AS total_revenue
+FROM 
+    orders o
+JOIN 
+    order_payments p ON o.order_id = p.order_id
+WHERE 
+    o.order_status = 'delivered'
+    AND EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018
+GROUP BY 
+    EXTRACT(MONTH FROM o.order_delivered_customer_date)
+ORDER BY 
+    month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:24:11
+C0_names_only,roman_urdu,0,M16,medium,answer,1,16,ok,1,1,0,3.089,1.065,2.024,463,39,502,5,"SELECT customer_city, COUNT(DISTINCT customer_unique_id) AS total_unique_customers FROM customers GROUP BY customer_city ORDER BY total_unique_customers DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:24:15
+C0_names_only,roman_urdu,0,M17,medium,answer,2,11,ok,1,1,0,11.126,10.014,1.111,449,49,498,8,"SELECT o.order_status, AVG(p.payment_value) AS average_payment_value FROM orders o JOIN order_payments p ON o.order_id = p.order_id GROUP BY o.order_status",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:24:27
+C0_names_only,roman_urdu,0,M18,medium,answer,2,11,ok,1,1,0,2.054,1.029,1.025,452,50,502,1,"SELECT COUNT(DISTINCT p.product_id) AS total_products_with_translation
+FROM products p
+JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:24:29
+C0_names_only,roman_urdu,0,M19,medium,answer,2,9,ok,1,1,0,2.35,1.066,1.284,448,44,492,23,"SELECT s.seller_state, AVG(oi.price) AS average_price FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id GROUP BY s.seller_state",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:24:34
+C0_names_only,roman_urdu,0,M20,medium,answer,2,17,error,0,1,0,1.173,1.173,0.0,461,83,544,0,"SELECT count(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_delivered_customer_timestamp) = 2018
+  AND r.review_score = 1",column o.order_delivered_customer_timestamp does not exist,column o.order_delivered_customer_timestamp does not exist,gemini,gemini-3.5-flash-lite,2026-12-01T15:24:37
+C0_names_only,roman_urdu,0,M21,medium,answer,3,8,ok,0,1,0,1.945,0.971,0.974,447,71,518,27,"SELECT c.customer_state, AVG(r.review_score) AS average_review_score FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_reviews r ON o.order_id = r.order_id GROUP BY c.customer_state ORDER BY average_review_score DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:24:42
+C0_names_only,roman_urdu,0,M22,medium,answer,1,18,ok,1,1,0,1.545,1.228,0.317,462,36,498,1,SELECT count(DISTINCT order_id) AS total_orders FROM order_payments WHERE payment_type = 'credit_card' AND payment_installments >= 10,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:24:46
+C0_names_only,roman_urdu,0,H01,hard,answer,3,28,ok,0,1,0,2.029,1.583,0.446,476,250,726,5,"WITH category_revenue AS (
+    SELECT 
+        COALESCE(t.product_category_name_english, p.product_category_name) AS english_category_name,
+        SUM(oi.price + oi.freight_value) AS category_revenue
+    FROM order_items oi
+    JOIN products p ON oi.product_id = p.product_id
+    JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+    GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+),
+total_revenue AS (
+    SELECT SUM(category_revenue) AS total_rev FROM category_revenue
+)
+SELECT 
+    cr.english_category_name,
+    cr.category_revenue,
+    ROUND(CAST((cr.category_revenue * 100.0 / tr.total_rev) AS NUMERIC), 2) AS revenue_share_percent
+FROM category_revenue cr
+CROSS JOIN total_revenue tr
+ORDER BY cr.category_revenue DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:24:51
+C0_names_only,roman_urdu,0,H02,hard,answer,2,25,ok,0,1,0,3.04,2.415,0.625,480,238,718,12,"WITH monthly_revenue AS (
+    SELECT 
+        TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+        SUM(p.payment_value) AS revenue
+    FROM orders o
+    JOIN order_payments p ON o.order_id = p.order_id
+    WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+    GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+),
+revenue_with_lag AS (
+    SELECT 
+        month,
+        revenue,
+        LAG(revenue) OVER (ORDER BY month) AS prev_revenue
+    FROM monthly_revenue
+)
+SELECT 
+    month,
+    revenue,
+    ROUND(
+        CASE 
+            WHEN prev_revenue IS NULL OR prev_revenue = 0 THEN NULL
+            ELSE ((revenue - prev_revenue) / prev_revenue) * 100
+        END, 2
+    ) AS growth_percent
+FROM revenue_with_lag
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:24:56
+C0_names_only,roman_urdu,0,H03,hard,answer,2,17,ok,0,1,0,3.412,3.005,0.406,461,169,630,23,"WITH seller_revenue AS (
+    SELECT 
+        s.seller_state AS state,
+        s.seller_id,
+        SUM(oi.price + oi.freight_value) AS revenue
+    FROM sellers s
+    JOIN order_items oi ON s.seller_id = oi.seller_id
+    GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+    SELECT 
+        state,
+        seller_id,
+        revenue,
+        ROW_NUMBER() OVER (PARTITION BY state ORDER BY revenue DESC) as rn
+    FROM seller_revenue
+)
+SELECT 
+    state,
+    seller_id,
+    revenue
+FROM ranked_sellers
+WHERE rn = 1
+ORDER BY state",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:01
+C0_names_only,roman_urdu,0,H04,hard,answer,2,20,ok,1,1,0,2.857,1.198,1.659,471,115,586,1,"WITH customer_orders AS (
+    SELECT customer_unique_id, COUNT(order_id) AS total_orders
+    FROM customers
+    JOIN orders ON customers.customer_id = orders.customer_id
+    GROUP BY customer_unique_id
+)
+SELECT 
+    ROUND(
+        SUM(CASE WHEN total_orders > 1 THEN 1 ELSE 0 END)::numeric * 100.0 / COUNT(*), 
+        2
+    ) AS repeat_customers_percentage
+FROM customer_orders",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:04
+C0_names_only,roman_urdu,0,H05,hard,answer,2,19,ok,0,1,0,2.077,1.648,0.428,462,155,617,27,"SELECT 
+    c.customer_state,
+    ROUND(
+        COUNT(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 1 END) * 100.0 
+        / COUNT(o.order_id), 
+        2
+    ) AS late_delivery_percentage
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+WHERE o.order_status = 'delivered'
+  AND o.order_delivered_customer_date IS NOT NULL
+  AND o.order_estimated_delivery_date IS NOT NULL
+GROUP BY c.customer_state
+ORDER BY late_delivery_percentage DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:08
+C0_names_only,roman_urdu,0,H06,hard,answer,1,17,ok,0,1,0,1.785,1.276,0.508,458,63,521,1226,"SELECT s.seller_id
+FROM sellers s
+JOIN order_items oi ON s.seller_id = oi.seller_id
+GROUP BY s.seller_id
+HAVING AVG(oi.price) > (
+    SELECT AVG(price) 
+    FROM order_items
+)",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:12
+C0_names_only,roman_urdu,0,H07,hard,answer,4,20,ok,0,1,0,2.219,1.521,0.698,470,334,804,12,"WITH monthly_category_revenue AS (
+    SELECT 
+        TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS mahina,
+        COALESCE(t.product_category_name_english, p.product_category_name) AS english_category_name,
+        SUM(i.price + i.freight_value) AS total_revenue,
+        ROW_NUMBER() OVER (PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') ORDER BY SUM(i.price + i.freight_value) DESC) as rn
+    FROM orders o
+    JOIN order_items i ON o.order_id = i.order_id
+    JOIN products p ON i.product_id = p.product_id
+    LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+    WHERE o.order_purchase_timestamp >= '2017-01-01' 
+      AND o.order_purchase_timestamp < '2018-01-01'
+    GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'), COALESCE(t.product_category_name_english, p.product_category_name)
+)
+SELECT 
+    mahina,
+    english_category_name,
+    total_revenue
+FROM monthly_category_revenue
+WHERE rn = 1
+ORDER BY mahina",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:17
+C0_names_only,roman_urdu,0,H08,hard,answer,1,17,ok,1,1,0,1.788,1.387,0.401,469,122,591,12,"WITH monthly_orders AS (
+    SELECT 
+        TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
+        COUNT(order_id) AS order_count
+    FROM orders
+    WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+    GROUP BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM')
+)
+SELECT 
+    month,
+    SUM(order_count) OVER (ORDER BY month) AS cumulative_orders
+FROM monthly_orders
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:21
+C0_names_only,roman_urdu,0,H09,hard,answer,2,23,ok,1,1,0,3.199,1.943,1.256,468,146,614,1,"SELECT count(*) 
+FROM (
+    SELECT o.order_id
+    FROM orders o
+    JOIN (
+        SELECT order_id, sum(price + freight_value) AS items_total
+        FROM order_items
+        GROUP BY order_id
+    ) i ON o.order_id = i.order_id
+    JOIN (
+        SELECT order_id, sum(payment_value) AS payment_total
+        FROM order_payments
+        GROUP BY order_id
+    ) p ON o.order_id = p.order_id
+    WHERE abs(p.payment_total - i.items_total) > 1
+) sub",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:26
+C0_names_only,roman_urdu,0,H10,hard,answer,1,14,ok,1,1,0,7.77,7.437,0.332,456,70,526,5,"SELECT 
+    payment_type,
+    COUNT(*) AS payment_count,
+    ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM order_payments), 2) AS payment_share_percent
+FROM order_payments
+GROUP BY payment_type
+ORDER BY payment_share_percent DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:35
+C0_names_only,roman_urdu,0,H11,hard,answer,1,18,ok,0,1,0,1.968,1.651,0.317,460,72,532,5,"SELECT 
+    order_id,
+    EXTRACT(DAY FROM (order_delivered_customer_date - order_estimated_delivery_date)) AS delay_in_days
+FROM orders
+WHERE order_delivered_customer_date > order_estimated_delivery_date
+ORDER BY delay_in_days DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:37
+C0_names_only,roman_urdu,0,H12,hard,answer,1,15,ok,1,1,0,1.657,1.215,0.441,456,42,498,1,SELECT COUNT(DISTINCT order_id) AS total_orders FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING COUNT(DISTINCT seller_id) >= 2) t,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:41
+C0_names_only,roman_urdu,0,H13,hard,answer,3,15,ok,1,1,0,2.473,1.42,1.053,464,85,549,5,"SELECT c.customer_unique_id, SUM(op.payment_value) AS total_payment_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_payments op ON o.order_id = op.order_id
+GROUP BY c.customer_unique_id
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:46
+C0_names_only,roman_urdu,0,H14,hard,answer,3,28,ok,0,1,0,2.163,1.68,0.483,472,124,596,13,"SELECT t.product_category_name_english AS category_name
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY t.product_category_name_english
+HAVING AVG(oi.price) > (SELECT AVG(price) FROM order_items)
+   AND COUNT(oi.order_item_id) >= 500
+ORDER BY AVG(oi.price) DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:50
+C0_names_only,roman_urdu,0,U01,special,abstain,0,5,unanswerable,1,1,0,1.383,1.383,0.0,446,19,465,0,,Yeh database weather (mausam) ki maloomat nahi rakhta.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:54
+C0_names_only,roman_urdu,0,U02,special,abstain,0,6,unanswerable,1,1,0,1.088,1.088,0.0,444,15,459,0,,Sellers table mein phone numbers ka koi column nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:25:58
+C0_names_only,roman_urdu,0,U03,special,abstain,0,7,unanswerable,1,1,0,0.956,0.956,0.0,449,17,466,0,,Customers table mein age ya umar ka koi column nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:26:09
+C0_names_only,roman_urdu,0,U04,special,abstain,0,6,unanswerable,1,1,0,0.986,0.986,0.0,448,29,477,0,,Database mein profit calculate karne ke liye cost data (products ki khareed qeemat) maujood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:26:14
+C0_names_only,roman_urdu,0,A01,special,ambiguous,3,6,unanswerable,1,1,0,1.091,1.091,0.0,446,28,474,0,,"Category ke achhe hone ka koi specific criteria nahi diya gaya hai (jaise ke reviews, sales, ya revenue).",,gemini,gemini-3.5-flash-lite,2026-12-01T15:26:18
+C0_names_only,roman_urdu,0,A02,special,ambiguous,1,7,unanswerable,1,1,0,1.845,1.845,0.0,445,37,482,0,,"Acha' (good) seller define karne ke liye koi specific criteria nahi diya gaya hai jaise ke highest sales, best review scores, ya delivery rate.",,gemini,gemini-3.5-flash-lite,2026-12-01T15:26:23
+C0_names_only,roman_urdu,0,A03,special,ambiguous,1,3,ok,1,1,0,1.314,1.002,0.312,442,13,455,1,SELECT COUNT(customer_id) AS total_customers FROM customers,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:26:27
+C1_full_schema,roman_urdu,0,E01,easy,answer,1,6,ok,1,1,0,1.752,1.436,0.316,997,13,1010,1,SELECT COUNT(order_id) AS total_orders FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:26:31
+C1_full_schema,roman_urdu,0,E02,easy,answer,1,6,ok,1,1,0,1.521,1.163,0.359,998,19,1017,1,SELECT COUNT(*) AS delivered_orders_count FROM orders WHERE order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:26:36
+C1_full_schema,roman_urdu,0,E03,easy,answer,1,5,ok,1,1,0,1.254,0.949,0.304,996,19,1015,1,SELECT count(*) AS total_canceled_orders FROM orders WHERE order_status = 'canceled',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:26:40
+C1_full_schema,roman_urdu,0,E04,easy,answer,1,4,ok,1,1,0,1.221,0.919,0.302,995,13,1008,1,SELECT count(seller_id) AS total_sellers FROM sellers,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:26:44
+C1_full_schema,roman_urdu,0,E05,easy,answer,1,9,ok,1,1,0,2.442,2.137,0.305,1001,21,1022,1,SELECT COUNT(*) AS unknown_category_products_count FROM products WHERE product_category_name IS NULL,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:26:49
+C1_full_schema,roman_urdu,0,E06,easy,answer,1,6,ok,1,1,0,1.193,0.873,0.32,997,13,1010,1,SELECT AVG(price) AS average_price FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:26:52
+C1_full_schema,roman_urdu,0,E07,easy,answer,1,9,ok,1,1,0,2.692,2.366,0.326,1002,15,1017,1,SELECT MAX(price) AS max_item_price FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:26:58
+C1_full_schema,roman_urdu,0,E08,easy,answer,1,6,ok,1,1,0,1.95,1.041,0.909,996,18,1014,1,SELECT AVG(review_score) AS average_review_score FROM order_reviews,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:02
+C1_full_schema,roman_urdu,0,E09,easy,answer,1,7,ok,1,1,0,1.621,1.304,0.317,999,27,1026,1,SELECT COUNT(review_id) AS total_5_star_reviews FROM order_reviews WHERE review_score = 5,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:06
+C1_full_schema,roman_urdu,0,E10,easy,answer,1,6,ok,1,1,0,1.801,1.498,0.303,997,21,1018,1,SELECT count(seller_id) AS total_sellers FROM sellers WHERE seller_state = 'SP',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:10
+C1_full_schema,roman_urdu,0,E11,easy,answer,1,10,ok,1,1,0,1.556,1.23,0.326,1005,9,1014,5,SELECT DISTINCT payment_type FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:14
+C1_full_schema,roman_urdu,0,E12,easy,answer,1,8,ok,1,1,0,1.669,1.351,0.318,1001,17,1018,1,SELECT SUM(payment_value) AS total_payment_value FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:19
+C1_full_schema,roman_urdu,0,E13,easy,answer,1,10,ok,1,1,0,1.276,0.961,0.315,1002,17,1019,1,SELECT MAX(payment_installments) AS max_installments FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:22
+C1_full_schema,roman_urdu,0,E14,easy,answer,1,6,ok,1,1,0,1.924,1.572,0.352,1001,32,1033,1,SELECT COUNT(order_id) AS total_orders FROM orders WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:27
+C1_full_schema,roman_urdu,0,E15,easy,answer,1,9,ok,1,1,0,1.277,0.976,0.301,1002,17,1019,1,SELECT MIN(order_purchase_timestamp) AS first_order_date FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:31
+C1_full_schema,roman_urdu,0,E16,easy,answer,1,7,ok,1,1,0,1.336,1.008,0.328,998,29,1027,8,"SELECT order_status, COUNT(order_id) AS total_orders FROM orders GROUP BY order_status ORDER BY total_orders DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:35
+C1_full_schema,roman_urdu,0,E17,easy,answer,1,8,ok,1,1,0,1.674,1.354,0.32,999,27,1026,1,SELECT AVG(payment_installments) AS average_installments FROM order_payments WHERE payment_type = 'credit_card',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:40
+C1_full_schema,roman_urdu,0,E18,easy,answer,1,9,ok,1,1,0,6.496,6.182,0.314,1003,32,1035,1,SELECT COUNT(*) AS total_reviews_with_comment FROM order_reviews WHERE review_comment_message IS NOT NULL AND review_comment_message <> '',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:49
+C1_full_schema,roman_urdu,0,E19,easy,answer,1,8,ok,1,1,0,1.194,0.872,0.323,1000,20,1020,1,SELECT SUM(freight_value) AS total_freight_value FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:50
+C1_full_schema,roman_urdu,0,M01,medium,answer,3,12,ok,1,1,0,1.79,1.371,0.419,1006,120,1126,10,"SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS product_category_english, SUM(oi.price) AS total_revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name GROUP BY COALESCE(t.product_category_name_english, p.product_category_name) ORDER BY total_revenue DESC LIMIT 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:55
+C1_full_schema,roman_urdu,0,M02,medium,answer,2,10,ok,1,1,0,1.573,1.0,0.573,1003,50,1053,27,"SELECT c.customer_state, COUNT(o.order_id) AS total_orders FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_state ORDER BY total_orders DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:27:59
+C1_full_schema,roman_urdu,0,M03,medium,answer,2,7,ok,0,1,0,1.707,1.318,0.389,998,57,1055,23,"SELECT s.seller_state, SUM(oi.price + oi.freight_value) AS total_revenue FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id GROUP BY s.seller_state ORDER BY total_revenue DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:28:04
+C1_full_schema,roman_urdu,0,M04,medium,answer,2,11,ok,1,1,0,1.64,1.259,0.381,1002,72,1074,4,"SELECT 
+    op.payment_type AS payment_type,
+    SUM(op.payment_value) AS total_payment_value
+FROM orders o
+JOIN order_payments op ON o.order_id = op.order_id
+WHERE o.order_status = 'delivered'
+GROUP BY op.payment_type",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:28:08
+C1_full_schema,roman_urdu,0,M05,medium,answer,2,8,ok,1,1,0,5.804,5.439,0.365,999,45,1044,1,SELECT AVG(r.review_score) AS average_review_score FROM orders o JOIN order_reviews r ON o.order_id = r.order_id WHERE o.order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:28:16
+C1_full_schema,roman_urdu,0,M06,medium,answer,1,12,ok,1,1,0,1.351,0.978,0.373,1012,75,1087,12,"SELECT 
+    EXTRACT(MONTH FROM order_purchase_timestamp) AS order_month,
+    COUNT(order_id) AS total_orders
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+GROUP BY EXTRACT(MONTH FROM order_purchase_timestamp)
+ORDER BY order_month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:28:18
+C1_full_schema,roman_urdu,0,M07,medium,answer,1,12,ok,1,1,0,1.94,1.326,0.614,1011,35,1046,5,"SELECT seller_id, COUNT(DISTINCT order_id) AS total_orders FROM order_items GROUP BY seller_id ORDER BY total_orders DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:28:23
+C1_full_schema,roman_urdu,0,M08,medium,answer,3,16,ok,1,1,0,1.521,1.106,0.415,1011,121,1132,5,"SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS product_category_name_english, AVG(oi.price) AS average_price FROM order_items oi JOIN products p ON oi.product_id = p.product_id LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name GROUP BY COALESCE(t.product_category_name_english, p.product_category_name) ORDER BY average_price DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:28:26
+C1_full_schema,roman_urdu,0,M09,medium,answer,3,16,ok,1,1,0,1.843,1.36,0.482,1009,79,1088,5,"SELECT c.customer_state AS state, AVG(oi.freight_value) AS average_freight_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id GROUP BY c.customer_state ORDER BY average_freight_value DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:28:31
+C1_full_schema,roman_urdu,0,M10,medium,answer,1,16,ok,1,1,0,1.412,1.06,0.352,1009,72,1081,1,SELECT AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400) AS avg_delivery_days_to_customer FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL AND order_purchase_timestamp IS NOT NULL,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:28:35
+C1_full_schema,roman_urdu,0,M11,medium,answer,1,10,ok,1,1,0,1.475,1.16,0.315,1002,41,1043,1,"SELECT count(*) AS late_deliveries_count
+FROM orders
+WHERE order_status = 'delivered'
+  AND order_delivered_customer_date > order_estimated_delivery_date",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:28:39
+C1_full_schema,roman_urdu,0,M12,medium,answer,1,11,ok,1,1,0,1.896,1.514,0.382,1003,41,1044,1,SELECT count(*) AS total_orders FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING count(order_item_id) > 1) AS multi_item_orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:28:44
+C1_full_schema,roman_urdu,0,M13,medium,answer,3,11,ok,1,1,0,2.069,1.463,0.606,1004,86,1090,5,"SELECT 
+    c.customer_state,
+    SUM(p.payment_value) AS total_payment_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_payments p ON o.order_id = p.order_id
+GROUP BY c.customer_state
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:28:48
+C1_full_schema,roman_urdu,0,M14,medium,answer,1,11,ok,1,1,0,1.591,1.238,0.352,1009,40,1049,18,"SELECT seller_id, SUM(price) AS total_revenue
+FROM order_items
+GROUP BY seller_id
+HAVING SUM(price) > 100000",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:28:52
+C1_full_schema,roman_urdu,0,M15,medium,answer,2,13,ok,1,1,0,1.836,1.276,0.56,1013,112,1125,8,"SELECT 
+  EXTRACT(MONTH FROM o.order_purchase_timestamp) AS order_month,
+  SUM(oi.price) AS total_revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018
+GROUP BY EXTRACT(MONTH FROM o.order_purchase_timestamp)
+ORDER BY order_month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:28:57
+C1_full_schema,roman_urdu,0,M16,medium,answer,1,16,ok,1,1,0,1.817,1.232,0.585,1015,40,1055,5,"SELECT customer_city, COUNT(DISTINCT customer_unique_id) AS unique_customers_count FROM customers GROUP BY customer_city ORDER BY unique_customers_count DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:01
+C1_full_schema,roman_urdu,0,M17,medium,answer,2,11,ok,1,1,0,1.381,0.946,0.436,1001,48,1049,8,"SELECT o.order_status, AVG(p.payment_value) AS average_payment_value FROM orders o JOIN order_payments p ON o.order_id = p.order_id GROUP BY o.order_status",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:05
+C1_full_schema,roman_urdu,0,M18,medium,answer,2,11,ok,1,1,0,1.642,1.31,0.332,1004,48,1052,1,"SELECT COUNT(p.product_id) AS total_products_with_translation
+FROM products p
+JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:09
+C1_full_schema,roman_urdu,0,M19,medium,answer,2,9,ok,1,1,0,2.353,1.985,0.367,1000,45,1045,23,"SELECT s.seller_state, AVG(oi.price) AS average_price FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id GROUP BY s.seller_state",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:14
+C1_full_schema,roman_urdu,0,M20,medium,answer,2,17,ok,1,1,0,3.496,2.647,0.849,1013,72,1085,1,"SELECT COUNT(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018
+  AND r.review_score = 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:20
+C1_full_schema,roman_urdu,0,M21,medium,answer,3,8,ok,0,1,0,1.691,1.171,0.52,999,83,1082,27,"SELECT 
+    c.customer_state, 
+    AVG(r.review_score) AS average_review_score
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_reviews r ON o.order_id = r.order_id
+GROUP BY c.customer_state
+ORDER BY average_review_score DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:22
+C1_full_schema,roman_urdu,0,M22,medium,answer,1,18,ok,1,1,0,1.286,0.969,0.318,1014,37,1051,1,SELECT COUNT(DISTINCT order_id) AS total_orders FROM order_payments WHERE payment_type = 'credit_card' AND payment_installments >= 10,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:26
+C1_full_schema,roman_urdu,0,H01,hard,answer,3,28,ok,0,1,0,1.729,1.339,0.39,1028,219,1247,5,"WITH category_revenue AS (
+  SELECT 
+    t.product_category_name_english,
+    SUM(i.price + i.freight_value) AS revenue
+  FROM order_items i
+  JOIN products p ON i.product_id = p.product_id
+  JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+  WHERE t.product_category_name_english IS NOT NULL
+  GROUP BY t.product_category_name_english
+),
+total_rev AS (
+  SELECT SUM(revenue) AS total FROM category_revenue
+)
+SELECT 
+  cr.product_category_name_english AS category_name,
+  cr.revenue,
+  ROUND((cr.revenue * 100.0 / tr.total), 2) AS revenue_share_percent
+FROM category_revenue cr
+CROSS JOIN total_rev tr
+ORDER BY cr.revenue DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:31
+C1_full_schema,roman_urdu,0,H02,hard,answer,2,25,ok,0,1,0,1.804,1.287,0.517,1032,235,1267,12,"WITH monthly_revenue AS (
+  SELECT 
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+    SUM(oi.price + oi.freight_value) AS revenue
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+),
+lagged_revenue AS (
+  SELECT 
+    month,
+    revenue,
+    LAG(revenue) OVER (ORDER BY month) AS prev_revenue
+  FROM monthly_revenue
+)
+SELECT 
+  month,
+  revenue,
+  CASE 
+    WHEN prev_revenue IS NULL OR prev_revenue = 0 THEN NULL
+    ELSE ROUND(((revenue - prev_revenue) / prev_revenue) * 100, 2)
+  END AS growth_percent
+FROM lagged_revenue
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:35
+C1_full_schema,roman_urdu,0,H03,hard,answer,2,17,ok,0,1,0,2.431,2.034,0.397,1013,171,1184,23,"WITH seller_revenue AS (
+  SELECT 
+    s.seller_state,
+    s.seller_id,
+    SUM(oi.price + oi.freight_value) AS revenue
+  FROM sellers s
+  JOIN order_items oi ON s.seller_id = oi.seller_id
+  GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+  SELECT 
+    seller_state,
+    seller_id,
+    revenue,
+    ROW_NUMBER() OVER (PARTITION BY seller_state ORDER BY revenue DESC) AS rnk
+  FROM seller_revenue
+)
+SELECT 
+  seller_state,
+  seller_id,
+  revenue
+FROM ranked_sellers
+WHERE rnk = 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:40
+C1_full_schema,roman_urdu,0,H04,hard,answer,2,20,ok,1,1,0,2.876,1.494,1.382,1023,103,1126,1,"SELECT 
+  (CAST(SUM(CASE WHEN order_count > 1 THEN 1 ELSE 0 END) AS NUMERIC) / COUNT(*)) * 100 AS repeat_customer_percentage
+FROM (
+  SELECT customer_unique_id, COUNT(o.order_id) AS order_count
+  FROM customers c
+  JOIN orders o ON c.customer_id = o.customer_id
+  GROUP BY customer_unique_id
+) sub",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:45
+C1_full_schema,roman_urdu,0,H05,hard,answer,2,19,ok,0,1,0,2.074,1.509,0.565,1014,151,1165,27,"SELECT 
+    c.customer_state,
+    ROUND(
+        100.0 * COUNT(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 1 END) / COUNT(o.order_id),
+        2
+    ) AS late_delivery_percentage
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+WHERE o.order_status = 'delivered' 
+  AND o.order_delivered_customer_date IS NOT NULL
+  AND o.order_estimated_delivery_date IS NOT NULL
+GROUP BY c.customer_state
+ORDER BY late_delivery_percentage DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:48
+C1_full_schema,roman_urdu,0,H06,hard,answer,1,17,ok,0,1,0,2.012,1.548,0.464,1010,39,1049,1226,"SELECT seller_id
+FROM order_items
+GROUP BY seller_id
+HAVING AVG(price) > (
+    SELECT AVG(price)
+    FROM order_items
+)",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:53
+C1_full_schema,roman_urdu,0,H07,hard,answer,4,20,ok,1,1,0,2.172,1.498,0.674,1022,346,1368,12,"WITH monthly_category_revenue AS (
+  SELECT
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+    COALESCE(t.product_category_name_english, p.product_category_name) AS category_name_english,
+    SUM(oi.price) AS total_revenue,
+    ROW_NUMBER() OVER (
+      PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') 
+      ORDER BY SUM(oi.price) DESC
+    ) as rn
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  JOIN products p ON oi.product_id = p.product_id
+  LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+  WHERE o.order_purchase_timestamp >= TIMESTAMP '2017-01-01 00:00:00'
+    AND o.order_purchase_timestamp < TIMESTAMP '2018-01-01 00:00:00'
+  GROUP BY 
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'),
+    COALESCE(t.product_category_name_english, p.product_category_name)
+)
+SELECT
+  month,
+  category_name_english,
+  total_revenue
+FROM monthly_category_revenue
+WHERE rn = 1
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:29:57
+C1_full_schema,roman_urdu,0,H08,hard,answer,1,17,ok,0,1,0,1.607,1.218,0.389,1021,136,1157,12,"SELECT 
+    TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
+    COUNT(order_id) AS monthly_orders,
+    SUM(COUNT(order_id)) OVER (ORDER BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM')) AS cumulative_orders
+FROM orders
+WHERE order_purchase_timestamp >= '2017-01-01' 
+  AND order_purchase_timestamp < '2018-01-01'
+GROUP BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM')
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:30:01
+C1_full_schema,roman_urdu,0,H09,hard,answer,2,23,ok,0,1,0,11.269,9.515,1.753,1020,140,1160,1,"SELECT COUNT(*) AS order_count
+FROM (
+  SELECT o.order_id,
+         COALESCE(SUM(p.payment_value), 0) AS total_payment,
+         COALESCE(SUM(i.price + i.freight_value), 0) AS total_items
+  FROM orders o
+  LEFT JOIN order_payments p ON o.order_id = p.order_id
+  LEFT JOIN order_items i ON o.order_id = i.order_id
+  GROUP BY o.order_id
+) sub
+WHERE ABS(total_payment - total_items) > 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:30:15
+C1_full_schema,roman_urdu,0,H10,hard,answer,1,14,ok,0,1,0,1.636,1.307,0.329,1008,45,1053,5,"SELECT payment_type, COUNT(*) * 100.0 / SUM(COUNT(*)) OVER () AS payment_share_percent FROM order_payments GROUP BY payment_type ORDER BY payment_share_percent DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:30:16
+C1_full_schema,roman_urdu,0,H11,hard,answer,1,18,ok,1,1,0,3.614,3.295,0.319,1012,79,1091,5,"SELECT 
+    order_id,
+    EXTRACT(EPOCH FROM (order_delivered_customer_date - order_estimated_delivery_date)) / 86400 AS delay_in_days
+FROM orders
+WHERE order_delivered_customer_date > order_estimated_delivery_date
+ORDER BY delay_in_days DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:30:23
+C1_full_schema,roman_urdu,0,H12,hard,answer,1,15,ok,1,1,0,1.445,0.999,0.446,1008,47,1055,1,SELECT count(DISTINCT order_id) AS total_orders FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING count(DISTINCT seller_id) >= 2) AS multi_seller_orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:30:25
+C1_full_schema,roman_urdu,0,H13,hard,answer,3,15,ok,1,1,0,2.28,1.347,0.933,1016,85,1101,5,"SELECT c.customer_unique_id, SUM(op.payment_value) AS total_payment_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_payments op ON o.order_id = op.order_id
+GROUP BY c.customer_unique_id
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:30:30
+C1_full_schema,roman_urdu,0,H14,hard,answer,3,28,ok,1,1,0,2.146,1.709,0.437,1024,155,1179,13,"SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS category_name, AVG(oi.price) AS average_item_price, COUNT(*) AS total_items_sold FROM order_items oi JOIN products p ON oi.product_id = p.product_id LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name GROUP BY COALESCE(t.product_category_name_english, p.product_category_name) HAVING COUNT(*) >= 500 AND AVG(oi.price) > (SELECT AVG(price) FROM order_items) ORDER BY average_item_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:30:34
+C1_full_schema,roman_urdu,0,U01,special,abstain,0,5,unanswerable,1,1,0,1.182,1.182,0.0,998,17,1015,0,,Yeh database mausam ki maloomat nahi rakhta hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:30:37
+C1_full_schema,roman_urdu,0,U02,special,abstain,0,6,unanswerable,1,1,0,1.119,1.119,0.0,996,15,1011,0,,Sellers ke phone numbers database mein mojood nahi hain.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:30:42
+C1_full_schema,roman_urdu,0,U03,special,abstain,0,7,unanswerable,1,1,0,1.811,1.811,0.0,1001,20,1021,0,,Customers ki umar (age) ka data database mein mojood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:30:47
+C1_full_schema,roman_urdu,0,U04,special,abstain,0,6,unanswerable,1,1,0,0.93,0.93,0.0,1000,31,1031,0,,"Database mein profit calculate karne ke liye cost ya profit margin ka data nahi hai, sirf price aur freight_value maujood hain.",,gemini,gemini-3.5-flash-lite,2026-12-01T15:30:50
+C1_full_schema,roman_urdu,0,A01,special,ambiguous,3,6,unanswerable,1,1,0,1.54,1.54,0.0,998,35,1033,0,,"Achi category"" ki koi specific definition nahi hai (jaise sales, rating ya revenue), is liye yeh sawal wazeh nahi hai.",,gemini,gemini-3.5-flash-lite,2026-12-01T15:30:55
+C1_full_schema,roman_urdu,0,A02,special,ambiguous,1,7,unanswerable,1,1,0,1.372,1.372,0.0,997,29,1026,0,,"Acha seller"" define nahi kiya gaya (jaise ke total sales, revenue ya review score ke lihaz se).",,gemini,gemini-3.5-flash-lite,2026-12-01T15:30:59
+C1_full_schema,roman_urdu,0,A03,special,ambiguous,1,3,ok,1,1,0,1.205,0.895,0.31,994,14,1008,1,SELECT COUNT(customer_id) AS total_customers FROM customers,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:03
+C2_sample_rows,roman_urdu,0,E01,easy,answer,1,6,ok,1,1,0,1.718,1.366,0.353,3426,9,3435,1,SELECT COUNT(*) AS total_orders FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:08
+C2_sample_rows,roman_urdu,0,E02,easy,answer,1,6,ok,1,1,0,1.674,1.363,0.311,3427,19,3446,1,SELECT count(*) AS delivered_orders_count FROM orders WHERE order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:12
+C2_sample_rows,roman_urdu,0,E03,easy,answer,1,5,ok,1,1,0,1.454,1.152,0.302,3425,17,3442,1,SELECT count(*) AS canceled_orders FROM orders WHERE order_status = 'canceled',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:16
+C2_sample_rows,roman_urdu,0,E04,easy,answer,1,4,ok,1,1,0,2.057,1.753,0.304,3424,13,3437,1,SELECT COUNT(seller_id) AS total_sellers FROM sellers,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:21
+C2_sample_rows,roman_urdu,0,E05,easy,answer,1,9,ok,1,1,0,1.517,1.212,0.305,3430,21,3451,1,SELECT COUNT(*) AS unknown_category_products_count FROM products WHERE product_category_name IS NULL,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:25
+C2_sample_rows,roman_urdu,0,E06,easy,answer,1,6,ok,1,1,0,1.748,1.425,0.323,3426,15,3441,1,SELECT AVG(price) AS average_item_price FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:29
+C2_sample_rows,roman_urdu,0,E07,easy,answer,1,9,ok,1,1,0,1.495,1.171,0.324,3431,19,3450,1,SELECT price AS highest_item_price FROM order_items ORDER BY price DESC LIMIT 1,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:33
+C2_sample_rows,roman_urdu,0,E08,easy,answer,1,6,ok,1,1,0,1.841,1.469,0.373,3425,17,3442,1,SELECT AVG(review_score) AS average_review_score FROM order_reviews,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:38
+C2_sample_rows,roman_urdu,0,E09,easy,answer,1,7,ok,1,1,0,1.783,1.468,0.315,3428,22,3450,1,SELECT count(*) AS total_5_star_reviews FROM order_reviews WHERE review_score = 5,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:42
+C2_sample_rows,roman_urdu,0,E10,easy,answer,1,6,ok,1,1,0,2.607,2.296,0.311,3426,17,3443,1,SELECT COUNT(*) AS total_sellers FROM sellers WHERE seller_state = 'SP',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:47
+C2_sample_rows,roman_urdu,0,E11,easy,answer,1,10,ok,1,1,0,1.486,1.159,0.327,3434,9,3443,5,SELECT DISTINCT payment_type FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:51
+C2_sample_rows,roman_urdu,0,E12,easy,answer,1,8,ok,1,1,0,1.706,1.384,0.321,3430,17,3447,1,SELECT SUM(payment_value) AS total_payment_value FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:55
+C2_sample_rows,roman_urdu,0,E13,easy,answer,1,10,ok,1,1,0,1.394,1.079,0.315,3431,17,3448,1,SELECT MAX(payment_installments) AS max_installments FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:31:59
+C2_sample_rows,roman_urdu,0,E14,easy,answer,1,6,ok,1,1,0,1.76,1.423,0.336,3430,31,3461,1,SELECT count(order_id) AS total_orders FROM orders WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:32:04
+C2_sample_rows,roman_urdu,0,E15,easy,answer,1,9,ok,1,1,0,1.959,1.652,0.307,3431,17,3448,1,SELECT MIN(order_purchase_timestamp) AS first_order_date FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:32:08
+C2_sample_rows,roman_urdu,0,E16,easy,answer,1,7,ok,1,1,0,1.448,1.122,0.326,3427,23,3450,8,"SELECT order_status, COUNT(order_id) AS total_orders FROM orders GROUP BY order_status",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:32:12
+C2_sample_rows,roman_urdu,0,E17,easy,answer,1,8,ok,1,1,0,1.447,1.126,0.321,3428,27,3455,1,SELECT AVG(payment_installments) AS average_installments FROM order_payments WHERE payment_type = 'credit_card',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:32:16
+C2_sample_rows,roman_urdu,0,E18,easy,answer,1,9,ok,1,1,0,2.444,1.47,0.974,3432,32,3464,1,SELECT COUNT(*) AS total_reviews_with_comment FROM order_reviews WHERE review_comment_message IS NOT NULL AND review_comment_message <> '',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:32:22
+C2_sample_rows,roman_urdu,0,E19,easy,answer,1,8,ok,1,1,0,2.88,1.349,1.532,3429,19,3448,1,SELECT SUM(freight_value) AS total_freight_value FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:32:26
+C2_sample_rows,roman_urdu,0,M01,medium,answer,3,12,ok,1,1,0,3.01,1.228,1.783,3435,129,3564,10,"SELECT 
+    COALESCE(t.product_category_name_english, p.product_category_name) AS product_category,
+    SUM(oi.price) AS total_revenue
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+ORDER BY total_revenue DESC
+LIMIT 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:32:31
+C2_sample_rows,roman_urdu,0,M02,medium,answer,2,10,ok,1,1,0,3.147,1.368,1.779,3432,50,3482,27,"SELECT c.customer_state, COUNT(o.order_id) AS total_orders FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_state ORDER BY total_orders DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:32:35
+C2_sample_rows,roman_urdu,0,M03,medium,answer,2,7,ok,0,1,0,1.918,1.459,0.459,3427,61,3488,23,"SELECT s.seller_state, SUM(oi.price + oi.freight_value) AS total_revenue
+FROM sellers s
+JOIN order_items oi ON s.seller_id = oi.seller_id
+GROUP BY s.seller_state
+ORDER BY total_revenue DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:32:38
+C2_sample_rows,roman_urdu,0,M04,medium,answer,2,11,ok,1,1,0,2.158,1.483,0.676,3431,58,3489,4,"SELECT op.payment_type, SUM(op.payment_value) AS total_payment_value FROM orders o JOIN order_payments op ON o.order_id = op.order_id WHERE o.order_status = 'delivered' GROUP BY op.payment_type",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:32:43
+C2_sample_rows,roman_urdu,0,M05,medium,answer,2,8,ok,1,1,0,1.99,1.162,0.828,3428,48,3476,1,"SELECT AVG(r.review_score) AS average_review_score
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:32:47
+C2_sample_rows,roman_urdu,0,M06,medium,answer,1,12,ok,1,1,0,1.824,1.446,0.378,3441,74,3515,12,"SELECT 
+    EXTRACT(MONTH FROM order_purchase_timestamp) AS order_month,
+    COUNT(order_id) AS total_orders
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+GROUP BY EXTRACT(MONTH FROM order_purchase_timestamp)
+ORDER BY order_month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:32:51
+C2_sample_rows,roman_urdu,0,M07,medium,answer,1,12,ok,1,1,0,1.968,1.375,0.593,3440,39,3479,5,"SELECT seller_id, COUNT(DISTINCT order_id) AS total_orders
+FROM order_items
+GROUP BY seller_id
+ORDER BY total_orders DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:32:55
+C2_sample_rows,roman_urdu,0,M08,medium,answer,3,16,ok,1,1,0,2.17,1.746,0.424,3440,130,3570,5,"SELECT 
+  COALESCE(t.product_category_name_english, p.product_category_name) AS product_category_english,
+  AVG(i.price) AS average_price
+FROM order_items i
+JOIN products p ON i.product_id = p.product_id
+LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+ORDER BY average_price DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:00
+C2_sample_rows,roman_urdu,0,M09,medium,answer,3,16,ok,1,1,0,3.33,2.845,0.484,3438,81,3519,5,"SELECT c.customer_state AS customer_state, AVG(oi.freight_value) AS average_freight_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id GROUP BY c.customer_state ORDER BY average_freight_value DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:05
+C2_sample_rows,roman_urdu,0,M10,medium,answer,1,16,ok,1,1,0,1.643,1.287,0.356,3438,74,3512,1,SELECT AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400.0) AS average_delivery_days_from_purchase FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL AND order_purchase_timestamp IS NOT NULL,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:08
+C2_sample_rows,roman_urdu,0,M11,medium,answer,1,10,ok,1,1,0,1.811,1.496,0.315,3431,40,3471,1,SELECT COUNT(order_id) AS late_deliveries_count FROM orders WHERE order_delivered_customer_date > order_estimated_delivery_date AND order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:12
+C2_sample_rows,roman_urdu,0,M12,medium,answer,1,11,ok,1,1,0,2.565,1.895,0.67,3432,52,3484,1,"SELECT COUNT(*) AS total_orders
+FROM (
+  SELECT order_id
+  FROM order_items
+  GROUP BY order_id
+  HAVING COUNT(order_item_id) > 1
+) AS multi_item_orders",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:17
+C2_sample_rows,roman_urdu,0,M13,medium,answer,3,11,ok,1,1,0,2.148,1.696,0.452,3433,85,3518,5,"SELECT 
+  c.customer_state,
+  SUM(op.payment_value) AS total_payment_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_payments op ON o.order_id = op.order_id
+GROUP BY c.customer_state
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:21
+C2_sample_rows,roman_urdu,0,M14,medium,answer,1,11,ok,1,1,0,1.922,1.572,0.349,3438,50,3488,18,"SELECT t1.seller_id, SUM(t1.price) AS total_revenue FROM order_items AS t1 GROUP BY t1.seller_id HAVING SUM(t1.price) > 100000",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:25
+C2_sample_rows,roman_urdu,0,M15,medium,answer,2,13,ok,0,1,0,2.207,1.662,0.545,3442,134,3576,8,"SELECT 
+    EXTRACT(MONTH FROM o.order_purchase_timestamp) AS order_month,
+    SUM(oi.price + oi.freight_value) AS total_revenue
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+WHERE 
+    o.order_status = 'delivered'
+    AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018
+GROUP BY 
+    EXTRACT(MONTH FROM o.order_purchase_timestamp)
+ORDER BY 
+    order_month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:30
+C2_sample_rows,roman_urdu,0,M16,medium,answer,1,16,ok,1,1,0,2.011,1.425,0.586,3444,43,3487,5,"SELECT customer_city, COUNT(DISTINCT customer_unique_id) AS unique_customers_count
+FROM customers
+GROUP BY customer_city
+ORDER BY unique_customers_count DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:34
+C2_sample_rows,roman_urdu,0,M17,medium,answer,2,11,ok,1,1,0,1.795,1.401,0.394,3430,48,3478,8,"SELECT o.order_status, AVG(p.payment_value) AS average_payment_value FROM orders o JOIN order_payments p ON o.order_id = p.order_id GROUP BY o.order_status",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:38
+C2_sample_rows,roman_urdu,0,M18,medium,answer,2,11,ok,1,1,0,1.974,1.516,0.459,3433,49,3482,1,"SELECT count(DISTINCT p.product_id) AS total_products_with_translation
+FROM products p
+JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:42
+C2_sample_rows,roman_urdu,0,M19,medium,answer,2,9,ok,0,1,0,1.788,1.422,0.366,3429,50,3479,23,"SELECT s.seller_state, AVG(oi.price) AS average_price FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id GROUP BY s.seller_state ORDER BY average_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:47
+C2_sample_rows,roman_urdu,0,M20,medium,answer,2,17,ok,1,1,0,2.145,1.436,0.709,3442,70,3512,1,"SELECT count(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE extract(year from o.order_delivered_customer_date) = 2018
+  AND r.review_score = 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:51
+C2_sample_rows,roman_urdu,0,M21,medium,answer,3,8,ok,0,1,0,1.559,1.101,0.459,3428,71,3499,27,"SELECT c.customer_state, AVG(r.review_score) AS average_review_score FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_reviews r ON o.order_id = r.order_id GROUP BY c.customer_state ORDER BY average_review_score DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:55
+C2_sample_rows,roman_urdu,0,M22,medium,answer,1,18,ok,1,1,0,1.708,1.388,0.32,3443,40,3483,1,"SELECT count(DISTINCT order_id) AS total_orders
+FROM order_payments
+WHERE payment_type = 'credit_card'
+  AND payment_installments >= 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:33:59
+C2_sample_rows,roman_urdu,0,H01,hard,answer,3,28,ok,1,1,0,3.045,2.628,0.417,3457,236,3693,5,"WITH category_revenue AS (
+  SELECT 
+    COALESCE(t.product_category_name_english, p.product_category_name) AS english_category_name,
+    SUM(oi.price) AS category_revenue
+  FROM order_items oi
+  JOIN products p ON oi.product_id = p.product_id
+  JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+  GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+),
+total_revenue AS (
+  SELECT SUM(category_revenue) AS overall_revenue FROM category_revenue
+)
+SELECT 
+  cr.english_category_name,
+  cr.category_revenue,
+  ROUND((cr.category_revenue * 100.0 / tr.overall_revenue), 2) AS revenue_share_percent
+FROM category_revenue cr
+CROSS JOIN total_revenue tr
+ORDER BY cr.category_revenue DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:34:05
+C2_sample_rows,roman_urdu,0,H02,hard,answer,2,25,error,0,1,0,8.712,8.712,0.0,3461,235,3696,0,"WITH monthly_revenue AS (
+  SELECT 
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+    SUM(oi.price + oi.freight_value) AS revenue
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+),
+with_lag AS (
+  SELECT 
+    month,
+    revenue,
+    LAG(revenue) OVER (ORDER BY month) AS prev_revenue
+  FROM monthly_revenue
+)
+SELECT 
+  month,
+  revenue,
+  CASE 
+    WHEN prev_revenue IS NULL OR prev_revenue = 0 THEN NULL
+    ELSE ROUND(((revenue - prev_revenue) / prev_revenue) * 100.0, 2)
+  AS growth_percent
+FROM with_lag
+ORDER BY month","syntax error at or near ""AS""","syntax error at or near ""AS""",gemini,gemini-3.5-flash-lite,2026-12-01T15:34:15
+C2_sample_rows,roman_urdu,0,H03,hard,answer,2,17,ok,0,1,0,2.044,1.643,0.4,3442,187,3629,23,"WITH seller_revenue AS (
+  SELECT 
+    s.seller_state,
+    s.seller_id,
+    SUM(oi.price + oi.freight_value) AS total_revenue
+  FROM sellers s
+  JOIN order_items oi ON s.seller_id = oi.seller_id
+  GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+  SELECT 
+    seller_state,
+    seller_id,
+    total_revenue,
+    ROW_NUMBER() OVER (PARTITION BY seller_state ORDER BY total_revenue DESC) as rnk
+  FROM seller_revenue
+)
+SELECT 
+  seller_state,
+  seller_id,
+  total_revenue AS revenue
+FROM ranked_sellers
+WHERE rnk = 1
+ORDER BY seller_state",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:34:17
+C2_sample_rows,roman_urdu,0,H04,hard,answer,2,20,ok,1,1,0,3.191,1.528,1.663,3452,111,3563,1,"SELECT 
+  ROUND(
+    100.0 * SUM(CASE WHEN order_count > 1 THEN 1 ELSE 0 END) / COUNT(*), 
+    2
+  ) AS repeat_customer_percentage
+FROM (
+  SELECT c.customer_unique_id, COUNT(o.order_id) AS order_count
+  FROM customers c
+  JOIN orders o ON c.customer_id = o.customer_id
+  GROUP BY c.customer_unique_id
+) t",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:34:23
+C2_sample_rows,roman_urdu,0,H05,hard,answer,2,19,ok,0,1,0,2.062,1.485,0.577,3443,212,3655,27,"SELECT 
+  c.customer_state,
+  COUNT(o.order_id) AS total_delivered_orders,
+  SUM(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 1 ELSE 0 END) AS late_delivery_count,
+  ROUND(
+    100.0 * SUM(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 1 ELSE 0 END) / COUNT(o.order_id), 
+    2
+  ) AS late_delivery_percentage
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+WHERE o.order_status = 'delivered' 
+  AND o.order_delivered_customer_date IS NOT NULL 
+  AND o.order_estimated_delivery_date IS NOT NULL
+GROUP BY c.customer_state
+ORDER BY late_delivery_percentage DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:34:26
+C2_sample_rows,roman_urdu,0,H06,hard,answer,1,17,ok,0,1,0,1.787,1.321,0.466,3439,39,3478,1226,"SELECT seller_id
+FROM order_items
+GROUP BY seller_id
+HAVING AVG(price) > (
+    SELECT AVG(price)
+    FROM order_items
+)",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:34:30
+C2_sample_rows,roman_urdu,0,H07,hard,answer,4,20,ok,1,1,0,2.64,1.938,0.702,3451,334,3785,12,"WITH monthly_category_revenue AS (
+  SELECT
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+    COALESCE(t.product_category_name_english, p.product_category_name) AS category_name,
+    SUM(oi.price) AS total_revenue,
+    ROW_NUMBER() OVER (
+      PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+      ORDER BY SUM(oi.price) DESC
+    ) AS rn
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  JOIN products p ON oi.product_id = p.product_id
+  LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+  WHERE o.order_purchase_timestamp >= '2017-01-01 00:00:00'
+    AND o.order_purchase_timestamp < '2018-01-01 00:00:00'
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'), COALESCE(t.product_category_name_english, p.product_category_name)
+)
+SELECT
+  month,
+  category_name,
+  total_revenue
+FROM monthly_category_revenue
+WHERE rn = 1
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:34:35
+C2_sample_rows,roman_urdu,0,H08,hard,answer,1,17,ok,0,1,0,2.062,1.681,0.381,3450,154,3604,12,"SELECT 
+    TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
+    COUNT(order_id) AS monthly_orders,
+    SUM(COUNT(order_id)) OVER (ORDER BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM')) AS cumulative_orders
+FROM orders
+WHERE order_purchase_timestamp >= '2017-01-01 00:00:00' 
+  AND order_purchase_timestamp < '2018-01-01 00:00:00'
+GROUP BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM')
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:34:39
+C2_sample_rows,roman_urdu,0,H09,hard,answer,2,23,ok,0,1,0,3.279,1.369,1.91,3449,143,3592,1,"SELECT COUNT(*) AS order_count
+FROM (
+    SELECT o.order_id,
+           COALESCE(SUM(op.payment_value), 0) AS total_payment,
+           COALESCE(SUM(oi.price + oi.freight_value), 0) AS total_item_cost
+    FROM orders o
+    LEFT JOIN order_payments op ON o.order_id = op.order_id
+    LEFT JOIN order_items oi ON o.order_id = oi.order_id
+    GROUP BY o.order_id
+) sub
+WHERE ABS(total_payment - total_item_cost) > 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:34:44
+C2_sample_rows,roman_urdu,0,H10,hard,answer,1,14,ok,1,1,0,2.022,1.671,0.351,3437,76,3513,5,"SELECT 
+  payment_type,
+  COUNT(order_id) AS total_payments,
+  ROUND(100.0 * COUNT(order_id) / SUM(COUNT(order_id)) OVER (), 2) AS payment_share_percent
+FROM order_payments
+GROUP BY payment_type
+ORDER BY total_payments DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:34:47
+C2_sample_rows,roman_urdu,0,H11,hard,answer,1,18,ok,1,1,0,1.887,1.548,0.339,3441,74,3515,5,"SELECT order_id, EXTRACT(EPOCH FROM (order_delivered_customer_date - order_estimated_delivery_date)) / 86400 AS delay_days FROM orders WHERE order_delivered_customer_date > order_estimated_delivery_date AND order_status = 'delivered' ORDER BY delay_days DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:34:51
+C2_sample_rows,roman_urdu,0,H12,hard,answer,1,15,ok,1,1,0,2.368,1.895,0.474,3437,47,3484,1,"SELECT count(*) AS total_orders
+FROM (
+  SELECT order_id
+  FROM order_items
+  GROUP BY order_id
+  HAVING count(DISTINCT seller_id) >= 2
+) t",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:34:56
+C2_sample_rows,roman_urdu,0,H13,hard,answer,3,15,ok,1,1,0,2.391,1.138,1.253,3445,84,3529,5,"SELECT c.customer_unique_id, SUM(op.payment_value) AS total_payment_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_payments op ON o.order_id = op.order_id
+GROUP BY c.customer_unique_id
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:01
+C2_sample_rows,roman_urdu,0,H14,hard,answer,3,28,ok,1,1,0,1.881,1.435,0.446,3453,191,3644,13,"SELECT 
+  COALESCE(t.product_category_name_english, p.product_category_name) AS product_category_name_english,
+  AVG(oi.price) AS average_item_price,
+  COUNT(oi.order_item_id) AS total_items_sold
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+HAVING COUNT(oi.order_item_id) >= 500
+   AND AVG(oi.price) > (SELECT AVG(price) FROM order_items)
+ORDER BY average_item_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:04
+C2_sample_rows,roman_urdu,0,U01,special,abstain,0,5,unanswerable,1,1,0,1.152,1.152,0.0,3427,19,3446,0,,Yeh database weather (mausam) ki maloomat nahi rakhta.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:08
+C2_sample_rows,roman_urdu,0,U02,special,abstain,0,6,unanswerable,1,1,0,1.403,1.403,0.0,3425,17,3442,0,,Sellers ke phone numbers ka data database mein mojood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:12
+C2_sample_rows,roman_urdu,0,U03,special,abstain,0,7,unanswerable,1,1,0,1.662,1.662,0.0,3430,20,3450,0,,Customers table mein umar (age) ki information maujood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:17
+C2_sample_rows,roman_urdu,0,U04,special,abstain,0,6,unanswerable,1,1,0,1.196,1.196,0.0,3429,26,3455,0,,"Database mein cost ya profit ka data mojood nahi hai, sirf price aur freight_value diya gaya hai.",,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:21
+C2_sample_rows,roman_urdu,0,A01,special,ambiguous,3,6,unanswerable,1,1,0,1.42,1.42,0.0,3427,30,3457,0,,"Sab se achi category"" ka koi specific criteria nahi diya gaya (jaise ke sales, revenue, ya review score).",,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:25
+C2_sample_rows,roman_urdu,0,A02,special,ambiguous,1,7,unanswerable,1,1,0,1.214,1.214,0.0,3426,24,3450,0,,"Sab se acha"" subjective hai, ratings, sales ya revenue kehawale se clear nahi hai",,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:29
+C2_sample_rows,roman_urdu,0,A03,special,ambiguous,1,3,ok,1,1,0,1.71,1.398,0.312,3423,13,3436,1,SELECT count(customer_id) AS total_customers FROM customers,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:34
+C3_descriptions,roman_urdu,0,E01,easy,answer,1,6,ok,1,1,0,1.893,1.498,0.395,4657,9,4666,1,SELECT COUNT(*) AS total_orders FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:39
+C3_descriptions,roman_urdu,0,E02,easy,answer,1,6,ok,1,1,0,1.524,1.215,0.309,4658,17,4675,1,SELECT COUNT(*) AS delivered_orders FROM orders WHERE order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:43
+C3_descriptions,roman_urdu,0,E03,easy,answer,1,5,ok,1,1,0,2.501,2.195,0.306,4656,19,4675,1,SELECT COUNT(*) AS canceled_orders_count FROM orders WHERE order_status = 'canceled',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:48
+C3_descriptions,roman_urdu,0,E04,easy,answer,1,4,ok,1,1,0,1.97,1.667,0.303,4655,13,4668,1,SELECT COUNT(seller_id) AS total_sellers FROM sellers,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:52
+C3_descriptions,roman_urdu,0,E05,easy,answer,1,9,ok,1,1,0,1.522,1.219,0.302,4661,21,4682,1,SELECT COUNT(*) AS unknown_category_products_count FROM products WHERE product_category_name IS NULL,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:35:55
+C3_descriptions,roman_urdu,0,E06,easy,answer,1,6,ok,1,1,0,1.728,1.402,0.325,4657,15,4672,1,SELECT AVG(price) AS average_item_price FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:00
+C3_descriptions,roman_urdu,0,E07,easy,answer,1,9,ok,1,1,0,1.614,1.289,0.325,4662,15,4677,1,SELECT MAX(price) AS highest_item_price FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:04
+C3_descriptions,roman_urdu,0,E08,easy,answer,1,6,ok,1,1,0,1.897,1.221,0.675,4656,18,4674,1,SELECT AVG(review_score) AS average_review_score FROM order_reviews,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:09
+C3_descriptions,roman_urdu,0,E09,easy,answer,1,7,ok,1,1,0,1.881,1.566,0.315,4659,22,4681,1,SELECT COUNT(*) AS five_star_reviews_count FROM order_reviews WHERE review_score = 5,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:13
+C3_descriptions,roman_urdu,0,E10,easy,answer,1,6,ok,1,1,0,1.504,1.2,0.304,4657,21,4678,1,SELECT COUNT(seller_id) AS total_sellers FROM sellers WHERE seller_state = 'SP',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:17
+C3_descriptions,roman_urdu,0,E11,easy,answer,1,10,ok,1,1,0,1.4,1.072,0.327,4665,9,4674,5,SELECT DISTINCT payment_type FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:21
+C3_descriptions,roman_urdu,0,E12,easy,answer,1,8,ok,1,1,0,1.96,1.64,0.32,4661,17,4678,1,SELECT SUM(payment_value) AS total_payment_value FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:26
+C3_descriptions,roman_urdu,0,E13,easy,answer,1,10,ok,1,1,0,1.797,1.482,0.315,4662,17,4679,1,SELECT MAX(payment_installments) AS max_installments FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:30
+C3_descriptions,roman_urdu,0,E14,easy,answer,1,6,ok,1,1,0,1.767,1.435,0.333,4661,31,4692,1,SELECT COUNT(order_id) AS total_orders FROM orders WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:34
+C3_descriptions,roman_urdu,0,E15,easy,answer,1,9,ok,1,1,0,1.702,1.396,0.306,4662,17,4679,1,SELECT MIN(order_purchase_timestamp) AS first_order_date FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:38
+C3_descriptions,roman_urdu,0,E16,easy,answer,1,7,ok,1,1,0,1.938,1.609,0.329,4658,29,4687,8,"SELECT order_status, COUNT(order_id) AS total_orders FROM orders GROUP BY order_status ORDER BY total_orders DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:43
+C3_descriptions,roman_urdu,0,E17,easy,answer,1,8,ok,1,1,0,1.917,1.6,0.317,4659,29,4688,1,"SELECT AVG(payment_installments) AS average_installments
+FROM order_payments
+WHERE payment_type = 'credit_card'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:47
+C3_descriptions,roman_urdu,0,E18,easy,answer,1,9,ok,1,1,0,1.749,1.431,0.318,4663,34,4697,1,"SELECT COUNT(*) AS total_reviews_with_comments
+FROM order_reviews
+WHERE review_comment_message IS NOT NULL AND review_comment_message <> ''",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:51
+C3_descriptions,roman_urdu,0,E19,easy,answer,1,8,ok,1,1,0,1.535,1.211,0.323,4660,19,4679,1,SELECT SUM(freight_value) AS total_freight_value FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:36:55
+C3_descriptions,roman_urdu,0,M01,medium,answer,3,12,ok,1,1,0,2.038,1.615,0.424,4666,130,4796,10,"SELECT 
+    COALESCE(t.product_category_name_english, p.product_category_name) AS product_category,
+    SUM(oi.price) AS total_revenue
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+ORDER BY total_revenue DESC
+LIMIT 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:00
+C3_descriptions,roman_urdu,0,M02,medium,answer,2,10,ok,1,1,0,1.85,1.431,0.419,4663,55,4718,27,"SELECT c.customer_state, COUNT(o.order_id) AS total_orders
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+GROUP BY c.customer_state
+ORDER BY total_orders DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:04
+C3_descriptions,roman_urdu,0,M03,medium,answer,2,7,ok,1,1,0,1.738,1.366,0.372,4658,60,4718,23,"SELECT 
+    s.seller_state,
+    SUM(oi.price) AS total_revenue
+FROM sellers s
+JOIN order_items oi ON s.seller_id = oi.seller_id
+GROUP BY s.seller_state
+ORDER BY total_revenue DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:08
+C3_descriptions,roman_urdu,0,M04,medium,answer,2,11,ok,1,1,0,2.283,1.888,0.395,4662,82,4744,4,"SELECT 
+    op.payment_type AS payment_type, 
+    SUM(op.payment_value) AS total_payment_value
+FROM orders o
+JOIN order_payments op ON o.order_id = op.order_id
+WHERE o.order_status = 'delivered'
+GROUP BY op.payment_type
+ORDER BY total_payment_value DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:13
+C3_descriptions,roman_urdu,0,M05,medium,answer,2,8,ok,1,1,0,1.66,1.29,0.37,4659,48,4707,1,"SELECT AVG(r.review_score) AS average_review_score
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:17
+C3_descriptions,roman_urdu,0,M06,medium,answer,1,12,ok,0,1,0,1.72,1.322,0.398,4672,74,4746,12,"SELECT 
+    TO_CHAR(order_purchase_timestamp, 'MM') AS month,
+    COUNT(order_id) AS total_orders
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+GROUP BY TO_CHAR(order_purchase_timestamp, 'MM')
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:21
+C3_descriptions,roman_urdu,0,M07,medium,answer,1,12,ok,1,1,0,3.537,2.954,0.583,4671,52,4723,5,"SELECT 
+    oi.seller_id,
+    COUNT(DISTINCT oi.order_id) AS total_orders
+FROM order_items oi
+GROUP BY oi.seller_id
+ORDER BY total_orders DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:27
+C3_descriptions,roman_urdu,0,M08,medium,answer,3,16,ok,1,1,0,3.64,3.226,0.413,4671,102,4773,5,"SELECT 
+    t.product_category_name_english AS product_category,
+    AVG(oi.price) AS average_price
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY t.product_category_name_english
+ORDER BY average_price DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:32
+C3_descriptions,roman_urdu,0,M09,medium,answer,3,16,ok,1,1,0,3.073,2.549,0.524,4669,90,4759,5,"SELECT 
+  c.customer_state AS state,
+  AVG(oi.freight_value) AS average_freight_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+GROUP BY c.customer_state
+ORDER BY average_freight_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:36
+C3_descriptions,roman_urdu,0,M10,medium,answer,1,16,ok,1,1,0,1.561,1.201,0.359,4669,68,4737,1,"SELECT AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400.0) AS average_delivery_time_days
+FROM orders
+WHERE order_status = 'delivered'
+  AND order_delivered_customer_date IS NOT NULL",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:38
+C3_descriptions,roman_urdu,0,M11,medium,answer,1,10,ok,1,1,0,1.655,1.342,0.314,4662,53,4715,1,"SELECT COUNT(*) AS late_deliveries_count
+FROM orders
+WHERE order_status = 'delivered'
+  AND order_delivered_customer_date IS NOT NULL
+  AND order_delivered_customer_date > order_estimated_delivery_date",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:43
+C3_descriptions,roman_urdu,0,M12,medium,answer,1,11,ok,1,1,0,2.049,1.501,0.549,4663,52,4715,1,"SELECT COUNT(*) AS total_orders
+FROM (
+    SELECT order_id
+    FROM order_items
+    GROUP BY order_id
+    HAVING COUNT(order_item_id) > 1
+) AS multi_item_orders",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:47
+C3_descriptions,roman_urdu,0,M13,medium,answer,3,11,ok,1,1,0,2.186,1.627,0.559,4664,86,4750,5,"SELECT 
+    c.customer_state,
+    SUM(op.payment_value) AS total_payment_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_payments op ON o.order_id = op.order_id
+GROUP BY c.customer_state
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:52
+C3_descriptions,roman_urdu,0,M14,medium,answer,1,11,ok,1,1,0,1.978,1.629,0.349,4669,40,4709,18,"SELECT seller_id, SUM(price) AS total_revenue
+FROM order_items
+GROUP BY seller_id
+HAVING SUM(price) > 100000",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:37:56
+C3_descriptions,roman_urdu,0,M15,medium,answer,2,13,ok,1,1,0,2.322,1.764,0.558,4673,112,4785,8,"SELECT 
+    EXTRACT(MONTH FROM o.order_purchase_timestamp) AS order_month,
+    SUM(oi.price) AS total_revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018
+GROUP BY EXTRACT(MONTH FROM o.order_purchase_timestamp)
+ORDER BY order_month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:00
+C3_descriptions,roman_urdu,0,M16,medium,answer,1,16,ok,1,1,0,2.326,1.735,0.591,4675,51,4726,5,"SELECT 
+  customer_city AS city,
+  COUNT(DISTINCT customer_unique_id) AS unique_customers_count
+FROM customers
+GROUP BY customer_city
+ORDER BY unique_customers_count DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:05
+C3_descriptions,roman_urdu,0,M17,medium,answer,2,11,ok,0,1,0,2.953,1.605,1.348,4661,88,4749,8,"SELECT 
+    o.order_status, 
+    AVG(p.total_payment) AS average_payment_value
+FROM orders o
+JOIN (
+    SELECT order_id, SUM(payment_value) AS total_payment
+    FROM order_payments
+    GROUP BY order_id
+) p ON o.order_id = p.order_id
+GROUP BY o.order_status",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:10
+C3_descriptions,roman_urdu,0,M18,medium,answer,2,11,ok,1,1,0,1.871,1.4,0.471,4664,49,4713,1,"SELECT count(DISTINCT p.product_id) AS products_with_translation_count
+FROM products p
+JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:13
+C3_descriptions,roman_urdu,0,M19,medium,answer,2,9,ok,0,1,0,1.813,1.445,0.368,4660,76,4736,23,"SELECT 
+    s.seller_state,
+    AVG(oi.price) AS average_item_price
+FROM 
+    sellers s
+JOIN 
+    order_items oi ON s.seller_id = oi.seller_id
+GROUP BY 
+    s.seller_state
+ORDER BY 
+    average_item_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:17
+C3_descriptions,roman_urdu,0,M20,medium,answer,2,17,ok,1,1,0,2.578,1.717,0.861,4673,71,4744,1,"SELECT COUNT(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018
+  AND r.review_score = 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:22
+C3_descriptions,roman_urdu,0,M21,medium,answer,3,8,ok,0,1,0,2.266,1.653,0.613,4659,82,4741,27,"SELECT 
+    c.customer_state,
+    AVG(r.review_score) AS average_review_score
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_reviews r ON o.order_id = r.order_id
+GROUP BY c.customer_state
+ORDER BY average_review_score DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:26
+C3_descriptions,roman_urdu,0,M22,medium,answer,1,18,ok,1,1,0,1.702,1.381,0.321,4674,41,4715,1,"SELECT COUNT(DISTINCT order_id) AS total_orders
+FROM order_payments
+WHERE payment_type = 'credit_card'
+  AND payment_installments >= 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:30
+C3_descriptions,roman_urdu,0,H01,hard,answer,3,28,ok,1,1,0,2.094,1.675,0.418,4688,233,4921,5,"WITH category_sales AS (
+    SELECT 
+        COALESCE(t.product_category_name_english, p.product_category_name) AS english_category,
+        SUM(oi.price) AS category_revenue
+    FROM order_items oi
+    JOIN products p ON oi.product_id = p.product_id
+    JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+    GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+),
+total_sales AS (
+    SELECT SUM(category_revenue) AS overall_revenue
+    FROM category_sales
+)
+SELECT 
+    cs.english_category,
+    cs.category_revenue AS revenue,
+    (cs.category_revenue * 100.0 / ts.overall_revenue) AS revenue_share_percent
+FROM category_sales cs
+CROSS JOIN total_sales ts
+ORDER BY cs.category_revenue DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:35
+C3_descriptions,roman_urdu,0,H02,hard,answer,2,25,ok,1,1,0,2.048,1.536,0.512,4692,230,4922,12,"WITH monthly_revenue AS (
+  SELECT 
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+    SUM(oi.price) AS revenue
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+),
+lagged_revenue AS (
+  SELECT 
+    month,
+    revenue,
+    LAG(revenue) OVER (ORDER BY month) AS prev_revenue
+  FROM monthly_revenue
+)
+SELECT 
+  month,
+  revenue,
+  CASE 
+    WHEN prev_revenue IS NULL OR prev_revenue = 0 THEN NULL
+    ELSE ROUND(((revenue - prev_revenue) / prev_revenue) * 100.0, 2)
+  END AS growth_percent
+FROM lagged_revenue
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:39
+C3_descriptions,roman_urdu,0,H03,hard,answer,2,17,ok,1,1,0,2.202,1.819,0.383,4673,180,4853,23,"WITH seller_revenue AS (
+  SELECT 
+    s.seller_state,
+    s.seller_id,
+    SUM(oi.price) AS total_revenue
+  FROM sellers s
+  JOIN order_items oi ON s.seller_id = oi.seller_id
+  GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+  SELECT 
+    seller_state,
+    seller_id,
+    total_revenue,
+    ROW_NUMBER() OVER (PARTITION BY seller_state ORDER BY total_revenue DESC) as rnk
+  FROM seller_revenue
+)
+SELECT 
+  seller_state,
+  seller_id,
+  total_revenue AS revenue
+FROM ranked_sellers
+WHERE rnk = 1
+ORDER BY seller_state",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:43
+C3_descriptions,roman_urdu,0,H04,hard,answer,2,20,ok,1,1,0,3.377,1.908,1.469,4683,117,4800,1,"WITH customer_orders AS (
+    SELECT c.customer_unique_id, COUNT(o.order_id) AS total_orders
+    FROM customers c
+    JOIN orders o ON c.customer_id = o.customer_id
+    GROUP BY c.customer_unique_id
+)
+SELECT 
+    ROUND(
+        100.0 * COUNT(CASE WHEN total_orders > 1 THEN 1 END) / COUNT(*), 
+        2
+    ) AS repeat_customer_percentage
+FROM customer_orders",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:49
+C3_descriptions,roman_urdu,0,H05,hard,answer,2,19,ok,0,1,0,2.95,2.356,0.594,4674,143,4817,27,"SELECT 
+    c.customer_state,
+    (COUNT(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 1 END) * 100.0) / COUNT(o.order_id) AS late_delivery_percentage
+FROM 
+    orders o
+JOIN 
+    customers c ON o.customer_id = c.customer_id
+WHERE 
+    o.order_status = 'delivered'
+    AND o.order_delivered_customer_date IS NOT NULL
+GROUP BY 
+    c.customer_state
+ORDER BY 
+    late_delivery_percentage DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:53
+C3_descriptions,roman_urdu,0,H06,hard,answer,1,17,ok,0,1,0,1.655,1.185,0.469,4670,39,4709,1226,"SELECT seller_id
+FROM order_items
+GROUP BY seller_id
+HAVING AVG(price) > (
+    SELECT AVG(price)
+    FROM order_items
+)",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:38:56
+C3_descriptions,roman_urdu,0,H07,hard,answer,4,20,ok,1,1,0,2.781,1.909,0.872,4682,289,4971,12,"WITH monthly_category_revenue AS (
+    SELECT 
+        TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS order_month,
+        COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category_name,
+        SUM(oi.price) AS total_revenue
+    FROM orders o
+    JOIN order_items oi ON o.order_id = oi.order_id
+    JOIN products p ON oi.product_id = p.product_id
+    LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+    WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+    GROUP BY order_month, category_name
+),
+ranked_categories AS (
+    SELECT 
+        order_month,
+        category_name,
+        total_revenue,
+        ROW_NUMBER() OVER (PARTITION BY order_month ORDER BY total_revenue DESC) AS rn
+    FROM monthly_category_revenue
+)
+SELECT 
+    order_month,
+    category_name AS top_category_english,
+    total_revenue
+FROM ranked_categories
+WHERE rn = 1
+ORDER BY order_month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:01
+C3_descriptions,roman_urdu,0,H08,hard,answer,1,17,ok,0,1,0,1.855,1.453,0.402,4681,112,4793,12,"SELECT
+  to_char(order_purchase_timestamp, 'YYYY-MM') AS month,
+  COUNT(order_id) AS monthly_orders,
+  SUM(COUNT(order_id)) OVER (ORDER BY to_char(order_purchase_timestamp, 'YYYY-MM')) AS cumulative_orders
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+GROUP BY to_char(order_purchase_timestamp, 'YYYY-MM')
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:04
+C3_descriptions,roman_urdu,0,H09,hard,answer,2,23,ok,1,1,0,3.264,1.529,1.735,4680,139,4819,1,"WITH item_totals AS (
+  SELECT order_id, SUM(price + freight_value) AS total_item_value
+  FROM order_items
+  GROUP BY order_id
+),
+payment_totals AS (
+  SELECT order_id, SUM(payment_value) AS total_payment_value
+  FROM order_payments
+  GROUP BY order_id
+)
+SELECT COUNT(*) AS order_count
+FROM item_totals i
+JOIN payment_totals p ON i.order_id = p.order_id
+WHERE ABS(p.total_payment_value - i.total_item_value) > 1.0",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:10
+C3_descriptions,roman_urdu,0,H10,hard,answer,1,14,ok,0,1,0,1.821,1.485,0.335,4668,56,4724,5,"SELECT 
+  payment_type,
+  COUNT(*) * 100.0 / (SELECT COUNT(*) FROM order_payments) AS payment_share_percent
+FROM order_payments
+GROUP BY payment_type
+ORDER BY payment_share_percent DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:13
+C3_descriptions,roman_urdu,0,H11,hard,answer,1,18,ok,1,1,0,1.639,1.315,0.323,4672,105,4777,5,"SELECT 
+    order_id,
+    EXTRACT(EPOCH FROM (order_delivered_customer_date - order_estimated_delivery_date)) / 86400.0 AS delay_days
+FROM orders
+WHERE order_delivered_customer_date IS NOT NULL 
+  AND order_estimated_delivery_date IS NOT NULL
+  AND order_delivered_customer_date > order_estimated_delivery_date
+ORDER BY delay_days DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:17
+C3_descriptions,roman_urdu,0,H12,hard,answer,1,15,ok,0,1,0,2.012,1.559,0.453,4668,38,4706,1278,"SELECT COUNT(DISTINCT order_id) AS total_orders
+FROM order_items
+GROUP BY order_id
+HAVING COUNT(DISTINCT seller_id) >= 2",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:22
+C3_descriptions,roman_urdu,0,H13,hard,answer,3,15,ok,1,1,0,2.838,1.332,1.505,4676,90,4766,5,"SELECT 
+    c.customer_unique_id,
+    SUM(p.payment_value) AS total_payment_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_payments p ON o.order_id = p.order_id
+GROUP BY c.customer_unique_id
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:27
+C3_descriptions,roman_urdu,0,H14,hard,answer,3,28,ok,1,1,0,2.154,1.761,0.393,4684,161,4845,13,"SELECT 
+    t.product_category_name_english AS category_name,
+    AVG(oi.price) AS average_item_price,
+    COUNT(oi.order_item_id) AS total_items_sold
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY t.product_category_name_english
+HAVING COUNT(oi.order_item_id) >= 500 
+   AND AVG(oi.price) > (SELECT AVG(price) FROM order_items)
+ORDER BY average_item_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:30
+C3_descriptions,roman_urdu,0,U01,special,abstain,0,5,unanswerable,1,1,0,1.188,1.188,0.0,4658,16,4674,0,,Yeh database mausam ki maloomat nahi rakhta.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:34
+C3_descriptions,roman_urdu,0,U02,special,abstain,0,6,unanswerable,1,1,0,1.615,1.615,0.0,4656,21,4677,0,,Database mein sellers ke contact details ya phone numbers ki koi maloomat nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:38
+C3_descriptions,roman_urdu,0,U03,special,abstain,0,7,unanswerable,1,1,0,1.999,1.999,0.0,4661,17,4678,0,,Database mein customers ki age ki koi maloomat nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:43
+C3_descriptions,roman_urdu,0,U04,special,abstain,0,6,unanswerable,1,1,0,2.716,2.716,0.0,4660,15,4675,0,,Profit ki maloomat database mein mojood nahi hai,,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:48
+C3_descriptions,roman_urdu,0,A01,special,ambiguous,3,6,unanswerable,1,1,0,1.34,1.34,0.0,4658,29,4687,0,,"Category 'achi' (best) ka criteria wazeh nahi hai (e.g. sales, rating ya volume).",,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:51
+C3_descriptions,roman_urdu,0,A02,special,ambiguous,1,7,unanswerable,1,1,0,1.293,1.293,0.0,4657,32,4689,0,,"Sab se acha seller define karne ke liye koi specific criteria (jaise rating, sales, ya delivery speed) mention nahi kiya gaya hai.",,gemini,gemini-3.5-flash-lite,2026-12-01T15:39:55
+C3_descriptions,roman_urdu,0,A03,special,ambiguous,1,3,ok,1,1,0,2.184,1.187,0.996,4654,17,4671,1,SELECT COUNT(DISTINCT customer_unique_id) AS total_customers FROM customers,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:00
+C4_few_shot,roman_urdu,0,E01,easy,answer,1,6,ok,1,1,0,1.636,1.289,0.347,5084,11,5095,1,"SELECT COUNT(*) AS total_orders
+FROM orders",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:01
+C4_few_shot,roman_urdu,0,E02,easy,answer,1,6,ok,1,1,0,1.436,1.126,0.31,5085,19,5104,1,"SELECT COUNT(*) AS delivered_orders
+FROM orders
+WHERE order_status = 'delivered'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:04
+C4_few_shot,roman_urdu,0,E03,easy,answer,1,5,ok,1,1,0,2.227,1.925,0.302,5083,19,5102,1,"SELECT COUNT(*) AS canceled_orders
+FROM orders
+WHERE order_status = 'canceled'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:09
+C4_few_shot,roman_urdu,0,E04,easy,answer,1,4,ok,1,1,0,1.467,1.161,0.305,5082,11,5093,1,"SELECT COUNT(*) AS total_sellers
+FROM sellers",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:12
+C4_few_shot,roman_urdu,0,E05,easy,answer,1,9,ok,1,1,0,1.661,1.357,0.304,5088,22,5110,1,"SELECT COUNT(*) AS unknown_category_products
+FROM products
+WHERE product_category_name IS NULL",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:17
+C4_few_shot,roman_urdu,0,E06,easy,answer,1,6,ok,1,1,0,2.111,1.788,0.322,5084,17,5101,1,"SELECT AVG(price) AS average_item_price
+FROM order_items",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:22
+C4_few_shot,roman_urdu,0,E07,easy,answer,1,9,ok,1,1,0,1.799,1.479,0.321,5089,15,5104,1,"SELECT MAX(price) AS max_price
+FROM order_items",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:26
+C4_few_shot,roman_urdu,0,E08,easy,answer,1,6,ok,1,1,0,2.41,1.423,0.987,5083,19,5102,1,"SELECT AVG(review_score) AS average_review_score
+FROM order_reviews",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:31
+C4_few_shot,roman_urdu,0,E09,easy,answer,1,7,ok,1,1,0,1.604,1.288,0.315,5086,23,5109,1,"SELECT COUNT(*) AS five_star_reviews
+FROM order_reviews
+WHERE review_score = 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:34
+C4_few_shot,roman_urdu,0,E10,easy,answer,1,6,ok,1,1,0,1.538,1.235,0.303,5084,19,5103,1,"SELECT COUNT(*) AS seller_count
+FROM sellers
+WHERE seller_state = 'SP'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:38
+C4_few_shot,roman_urdu,0,E11,easy,answer,1,10,ok,1,1,0,2.151,1.804,0.347,5092,12,5104,5,"SELECT DISTINCT payment_type 
+FROM order_payments",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:43
+C4_few_shot,roman_urdu,0,E12,easy,answer,1,8,ok,1,1,0,1.518,1.199,0.319,5088,19,5107,1,"SELECT SUM(payment_value) AS total_payment_value
+FROM order_payments",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:47
+C4_few_shot,roman_urdu,0,E13,easy,answer,1,10,ok,1,1,0,1.868,1.555,0.313,5089,19,5108,1,"SELECT MAX(payment_installments) AS max_installments
+FROM order_payments",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:51
+C4_few_shot,roman_urdu,0,E14,easy,answer,1,6,ok,1,1,0,1.701,1.164,0.537,5088,35,5123,1,"SELECT COUNT(*) AS orders_in_2017
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:40:56
+C4_few_shot,roman_urdu,0,E15,easy,answer,1,9,ok,1,1,0,1.796,1.493,0.303,5089,19,5108,1,"SELECT MIN(order_purchase_timestamp) AS first_order_date
+FROM orders",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:00
+C4_few_shot,roman_urdu,0,E16,easy,answer,1,7,ok,1,1,0,1.759,1.437,0.322,5085,28,5113,8,"SELECT order_status, COUNT(*) AS order_count
+FROM orders
+GROUP BY order_status
+ORDER BY order_count DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:04
+C4_few_shot,roman_urdu,0,E17,easy,answer,1,8,ok,1,1,0,1.545,1.228,0.317,5086,29,5115,1,"SELECT AVG(payment_installments) AS average_installments
+FROM order_payments
+WHERE payment_type = 'credit_card'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:08
+C4_few_shot,roman_urdu,0,E18,easy,answer,1,9,ok,1,1,0,1.5,1.177,0.323,5090,32,5122,1,"SELECT COUNT(*) AS reviews_with_comment
+FROM order_reviews
+WHERE review_comment_message IS NOT NULL AND review_comment_message <> ''",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:13
+C4_few_shot,roman_urdu,0,E19,easy,answer,1,8,ok,1,1,0,1.449,1.128,0.321,5087,21,5108,1,"SELECT SUM(freight_value) AS total_freight_value
+FROM order_items",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:17
+C4_few_shot,roman_urdu,0,M01,medium,answer,3,12,ok,1,1,0,1.748,1.322,0.426,5093,96,5189,10,"SELECT t.product_category_name_english AS category, SUM(oi.price) AS total_revenue
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id
+JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name
+GROUP BY t.product_category_name_english
+ORDER BY total_revenue DESC
+LIMIT 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:17
+C4_few_shot,roman_urdu,0,M02,medium,answer,2,10,ok,1,1,0,2.008,1.389,0.619,5090,55,5145,27,"SELECT c.customer_state, COUNT(o.order_id) AS total_orders
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+GROUP BY c.customer_state
+ORDER BY total_orders DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:22
+C4_few_shot,roman_urdu,0,M03,medium,answer,2,7,ok,1,1,0,1.61,1.236,0.373,5085,55,5140,23,"SELECT s.seller_state, SUM(oi.price) AS total_revenue
+FROM order_items oi
+JOIN sellers s ON s.seller_id = oi.seller_id
+GROUP BY s.seller_state
+ORDER BY total_revenue DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:26
+C4_few_shot,roman_urdu,0,M04,medium,answer,2,11,ok,1,1,0,1.994,1.581,0.412,5089,72,5161,4,"SELECT op.payment_type, SUM(op.payment_value) AS total_payment_value
+FROM orders o
+JOIN order_payments op ON o.order_id = op.order_id
+WHERE o.order_status = 'delivered'
+GROUP BY op.payment_type
+ORDER BY total_payment_value DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:30
+C4_few_shot,roman_urdu,0,M05,medium,answer,2,8,ok,1,1,0,1.653,1.285,0.367,5086,48,5134,1,"SELECT AVG(r.review_score) AS average_review_score
+FROM orders o
+JOIN order_reviews r ON r.order_id = o.order_id
+WHERE o.order_status = 'delivered'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:34
+C4_few_shot,roman_urdu,0,M06,medium,answer,1,12,ok,1,1,0,1.746,1.397,0.349,5099,54,5153,12,"SELECT EXTRACT(MONTH FROM order_purchase_timestamp) AS month, COUNT(*) AS total_orders
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+GROUP BY 1
+ORDER BY 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:38
+C4_few_shot,roman_urdu,0,M07,medium,answer,1,12,ok,1,1,0,1.754,1.184,0.57,5098,47,5145,5,"SELECT oi.seller_id, COUNT(DISTINCT oi.order_id) AS unique_orders
+FROM order_items oi
+GROUP BY oi.seller_id
+ORDER BY unique_orders DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:43
+C4_few_shot,roman_urdu,0,M08,medium,answer,3,16,ok,1,1,0,1.721,1.305,0.416,5098,95,5193,5,"SELECT t.product_category_name_english AS category, AVG(oi.price) AS average_price
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id
+JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name
+GROUP BY t.product_category_name_english
+ORDER BY average_price DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:47
+C4_few_shot,roman_urdu,0,M09,medium,answer,3,16,ok,1,1,0,1.98,1.329,0.65,5096,80,5176,5,"SELECT c.customer_state, AVG(oi.freight_value) AS avg_freight
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+GROUP BY c.customer_state
+ORDER BY avg_freight DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:52
+C4_few_shot,roman_urdu,0,M10,medium,answer,1,16,ok,1,1,0,1.626,1.267,0.359,5096,66,5162,1,"SELECT AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400.0) AS avg_delivery_days
+FROM orders
+WHERE order_status = 'delivered'
+  AND order_delivered_customer_date IS NOT NULL",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:41:56
+C4_few_shot,roman_urdu,0,M11,medium,answer,1,10,ok,1,1,0,1.699,1.384,0.315,5089,29,5118,1,"SELECT COUNT(*) AS late_deliveries
+FROM orders
+WHERE order_delivered_customer_date > order_estimated_delivery_date",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:00
+C4_few_shot,roman_urdu,0,M12,medium,answer,1,11,ok,1,1,0,1.756,1.238,0.518,5090,47,5137,1,"SELECT COUNT(*) FROM (
+  SELECT order_id
+  FROM order_items
+  GROUP BY order_id
+  HAVING COUNT(order_item_id) > 1
+) multi_item_orders",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:04
+C4_few_shot,roman_urdu,0,M13,medium,answer,3,11,ok,1,1,0,2.697,1.48,1.216,5091,111,5202,5,"SELECT c.customer_state, SUM(p.payment_value) AS total_payment_value
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+JOIN (
+    SELECT order_id, SUM(payment_value) AS payment_value
+    FROM order_payments
+    GROUP BY order_id
+) p ON p.order_id = o.order_id
+GROUP BY c.customer_state
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:09
+C4_few_shot,roman_urdu,0,M14,medium,answer,1,11,ok,1,1,0,1.622,1.273,0.349,5096,56,5152,18,"SELECT oi.seller_id, SUM(oi.price) AS total_revenue
+FROM order_items oi
+GROUP BY oi.seller_id
+HAVING SUM(oi.price) > 100000
+ORDER BY total_revenue DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:13
+C4_few_shot,roman_urdu,0,M15,medium,answer,2,13,ok,1,1,0,1.756,1.232,0.525,5100,95,5195,8,"SELECT EXTRACT(MONTH FROM o.order_purchase_timestamp) AS month,
+       SUM(oi.price) AS total_revenue
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018
+GROUP BY 1
+ORDER BY 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:17
+C4_few_shot,roman_urdu,0,M16,medium,answer,1,16,ok,1,1,0,1.861,1.275,0.586,5102,47,5149,5,"SELECT c.customer_city, COUNT(DISTINCT c.customer_unique_id) AS unique_customers
+FROM customers c
+GROUP BY c.customer_city
+ORDER BY unique_customers DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:21
+C4_few_shot,roman_urdu,0,M17,medium,answer,2,11,ok,0,1,0,2.488,1.923,0.566,5088,91,5179,8,"SELECT o.order_status, AVG(p.total_payment) AS average_payment_value
+FROM orders o
+JOIN (
+    SELECT order_id, SUM(payment_value) AS total_payment
+    FROM order_payments
+    GROUP BY order_id
+) p ON o.order_id = p.order_id
+GROUP BY o.order_status
+ORDER BY average_payment_value DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:26
+C4_few_shot,roman_urdu,0,M18,medium,answer,2,11,ok,1,1,0,1.512,1.154,0.358,5091,48,5139,1,"SELECT COUNT(DISTINCT p.product_id) AS products_with_translation
+FROM products p
+JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:30
+C4_few_shot,roman_urdu,0,M19,medium,answer,2,9,ok,0,1,0,1.955,1.589,0.366,5087,55,5142,23,"SELECT s.seller_state, AVG(oi.price) AS average_price
+FROM order_items oi
+JOIN sellers s ON s.seller_id = oi.seller_id
+GROUP BY s.seller_state
+ORDER BY average_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:34
+C4_few_shot,roman_urdu,0,M20,medium,answer,2,17,ok,1,1,0,2.197,1.369,0.827,5100,76,5176,1,"SELECT COUNT(DISTINCT o.order_id) AS orders_with_score_1
+FROM orders o
+JOIN order_reviews r ON r.order_id = o.order_id
+WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018
+  AND r.review_score = 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:39
+C4_few_shot,roman_urdu,0,M21,medium,answer,3,8,ok,0,1,0,2.081,1.487,0.594,5086,77,5163,27,"SELECT c.customer_state, AVG(r.review_score) AS average_review_score
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+JOIN order_reviews r ON r.order_id = o.order_id
+GROUP BY c.customer_state
+ORDER BY average_review_score DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:43
+C4_few_shot,roman_urdu,0,M22,medium,answer,1,18,ok,1,1,0,1.538,1.202,0.336,5101,43,5144,1,"SELECT COUNT(DISTINCT order_id) AS credit_card_orders
+FROM order_payments
+WHERE payment_type = 'credit_card'
+  AND payment_installments >= 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:47
+C4_few_shot,roman_urdu,0,H01,hard,answer,3,28,ok,1,1,0,3.717,3.282,0.435,5115,190,5305,5,"WITH category_revenue AS (
+  SELECT t.product_category_name_english AS category,
+         SUM(oi.price) AS cat_revenue
+  FROM order_items oi
+  JOIN products p ON p.product_id = oi.product_id
+  JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name
+  GROUP BY t.product_category_name_english
+),
+total_revenue AS (
+  SELECT SUM(cat_revenue) AS all_revenue
+  FROM category_revenue
+)
+SELECT cr.category,
+       cr.cat_revenue AS revenue,
+       100.0 * cr.cat_revenue / tr.all_revenue AS revenue_share_pct
+FROM category_revenue cr
+CROSS JOIN total_revenue tr
+ORDER BY revenue DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:47
+C4_few_shot,roman_urdu,0,H02,hard,answer,2,25,ok,1,1,0,2.0,1.382,0.618,5119,215,5334,12,"WITH monthly_revenue AS (
+  SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+         SUM(oi.price) AS revenue
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+),
+lagged_revenue AS (
+  SELECT month,
+         revenue,
+         LAG(revenue) OVER (ORDER BY month) AS prev_revenue
+  FROM monthly_revenue
+)
+SELECT month,
+       revenue,
+       CASE 
+         WHEN prev_revenue IS NULL OR prev_revenue = 0 THEN NULL
+         ELSE 100.0 * (revenue - prev_revenue) / prev_revenue
+       END AS growth_percent
+FROM lagged_revenue
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:52
+C4_few_shot,roman_urdu,0,H03,hard,answer,2,17,ok,1,1,0,1.802,1.418,0.384,5100,149,5249,23,"WITH seller_revenue AS (
+  SELECT s.seller_state, s.seller_id, SUM(oi.price) AS revenue
+  FROM sellers s
+  JOIN order_items oi ON s.seller_id = oi.seller_id
+  GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+  SELECT seller_state, seller_id, revenue,
+         ROW_NUMBER() OVER (PARTITION BY seller_state ORDER BY revenue DESC) AS rnk
+  FROM seller_revenue
+)
+SELECT seller_state, seller_id, revenue
+FROM ranked_sellers
+WHERE rnk = 1
+ORDER BY seller_state",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:42:56
+C4_few_shot,roman_urdu,0,H04,hard,answer,2,20,ok,1,1,0,4.009,2.332,1.678,5110,104,5214,1,"WITH customer_order_counts AS (
+  SELECT c.customer_unique_id, COUNT(o.order_id) AS order_count
+  FROM orders o
+  JOIN customers c ON c.customer_id = o.customer_id
+  GROUP BY c.customer_unique_id
+)
+SELECT 100.0 * COUNT(*) FILTER (WHERE order_count > 1) / COUNT(*) AS repeat_customer_percentage
+FROM customer_order_counts",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:02
+C4_few_shot,roman_urdu,0,H05,hard,answer,2,19,ok,0,1,0,2.35,1.878,0.473,5101,113,5214,27,"SELECT c.customer_state,
+       100.0 * COUNT(*) FILTER (WHERE o.order_delivered_customer_date > o.order_estimated_delivery_date) / COUNT(*) AS late_delivery_pct
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+WHERE o.order_status = 'delivered'
+  AND o.order_delivered_customer_date IS NOT NULL
+GROUP BY c.customer_state
+ORDER BY late_delivery_pct DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:05
+C4_few_shot,roman_urdu,0,H06,hard,answer,1,17,ok,0,1,0,1.806,1.329,0.477,5097,46,5143,1226,"SELECT oi.seller_id
+FROM order_items oi
+GROUP BY oi.seller_id
+HAVING AVG(oi.price) > (
+    SELECT AVG(price)
+    FROM order_items
+)",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:09
+C4_few_shot,roman_urdu,0,H07,hard,answer,4,20,ok,1,1,0,2.458,1.651,0.807,5109,262,5371,12,"WITH monthly_category_revenue AS (
+  SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+         t.product_category_name_english AS category,
+         SUM(oi.price) AS total_revenue,
+         ROW_NUMBER() OVER (PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') ORDER BY SUM(oi.price) DESC) AS rn
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  JOIN products p ON oi.product_id = p.product_id
+  JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+    AND t.product_category_name_english IS NOT NULL
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'), t.product_category_name_english
+)
+SELECT month, category, total_revenue
+FROM monthly_category_revenue
+WHERE rn = 1
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:14
+C4_few_shot,roman_urdu,0,H08,hard,answer,1,17,ok,1,1,0,1.706,1.24,0.466,5108,112,5220,12,"WITH monthly_orders AS (
+  SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
+         COUNT(*) AS order_count
+  FROM orders
+  WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+  GROUP BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM')
+)
+SELECT month,
+       SUM(order_count) OVER (ORDER BY month) AS cumulative_orders
+FROM monthly_orders
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:17
+C4_few_shot,roman_urdu,0,H09,hard,answer,2,23,ok,1,1,0,2.247,1.321,0.926,5107,140,5247,1,"WITH order_item_totals AS (
+    SELECT order_id, SUM(price + freight_value) AS item_total
+    FROM order_items
+    GROUP BY order_id
+),
+order_payment_totals AS (
+    SELECT order_id, SUM(payment_value) AS payment_total
+    FROM order_payments
+    GROUP BY order_id
+)
+SELECT COUNT(*) AS mismatched_orders
+FROM order_item_totals it
+JOIN order_payment_totals pt ON it.order_id = pt.order_id
+WHERE ABS(it.item_total - pt.payment_total) > 1.0",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:22
+C4_few_shot,roman_urdu,0,H10,hard,answer,1,14,ok,0,1,0,1.463,1.132,0.331,5095,50,5145,5,"SELECT payment_type,
+       100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS payment_type_percentage
+FROM order_payments
+GROUP BY payment_type
+ORDER BY payment_type_percentage DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:25
+C4_few_shot,roman_urdu,0,H11,hard,answer,1,18,ok,1,1,0,1.559,1.238,0.32,5099,98,5197,5,"SELECT o.order_id,
+       EXTRACT(EPOCH FROM (o.order_delivered_customer_date - o.order_estimated_delivery_date)) / 86400.0 AS delay_days
+FROM orders o
+WHERE o.order_status = 'delivered'
+  AND o.order_delivered_customer_date > o.order_estimated_delivery_date
+ORDER BY delay_days DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:30
+C4_few_shot,roman_urdu,0,H12,hard,answer,1,15,ok,1,1,0,1.633,1.194,0.439,5095,50,5145,1,"SELECT COUNT(*) AS multi_seller_orders
+FROM (
+    SELECT order_id
+    FROM order_items
+    GROUP BY order_id
+    HAVING COUNT(DISTINCT seller_id) >= 2
+) t",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:34
+C4_few_shot,roman_urdu,0,H13,hard,answer,3,15,ok,1,1,0,3.014,1.651,1.362,5103,85,5188,5,"SELECT c.customer_unique_id, SUM(p.payment_value) AS total_payment_value
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+JOIN order_payments p ON p.order_id = o.order_id
+GROUP BY c.customer_unique_id
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:40
+C4_few_shot,roman_urdu,0,H14,hard,answer,3,28,ok,0,1,0,2.393,1.235,1.158,5111,120,5231,13,"SELECT t.product_category_name_english AS category, AVG(oi.price) AS average_price
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id
+JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name
+GROUP BY t.product_category_name_english
+HAVING COUNT(*) >= 500 AND AVG(oi.price) > (SELECT AVG(price) FROM order_items)
+ORDER BY average_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:43
+C4_few_shot,roman_urdu,0,U01,special,abstain,0,5,unanswerable,1,1,0,1.12,1.12,0.0,5085,19,5104,0,,Database mein mausam ki koi maloomat maujood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:46
+C4_few_shot,roman_urdu,0,U02,special,abstain,0,6,unanswerable,1,1,0,1.475,1.475,0.0,5083,16,5099,0,,Database mein sellers ke phone numbers maujood nahi hain.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:51
+C4_few_shot,roman_urdu,0,U03,special,abstain,0,7,unanswerable,1,1,0,1.194,1.194,0.0,5088,19,5107,0,,Database mein customers ki age ki maloomat maujood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:43:55
+C4_few_shot,roman_urdu,0,U04,special,abstain,0,6,unanswerable,1,1,0,1.312,1.312,0.0,5087,17,5104,0,,Database mein profit ki maloomat maujood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:00
+C4_few_shot,roman_urdu,0,A01,special,ambiguous,3,6,unanswerable,1,1,0,1.336,1.336,0.0,5085,21,5106,0,,"Achi category"" ki koi specific definition database mein maujood nahi hai.",,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:04
+C4_few_shot,roman_urdu,0,A02,special,ambiguous,1,7,ok,0,1,0,2.976,1.547,1.429,5084,36,5120,1,"SELECT seller_id, SUM(price) AS total_revenue
+FROM order_items
+GROUP BY seller_id
+ORDER BY total_revenue DESC
+LIMIT 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:10
+C4_few_shot,roman_urdu,0,A03,special,ambiguous,1,3,ok,1,1,0,1.884,1.182,0.701,5081,19,5100,1,"SELECT COUNT(DISTINCT customer_unique_id) AS total_customers
+FROM customers",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:13
+C5_retry,roman_urdu,0,E02,easy,answer,1,6,ok,1,1,0,1.484,1.126,0.358,5085,19,5104,1,"SELECT COUNT(*) AS delivered_orders
+FROM orders
+WHERE order_status = 'delivered'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:13
+C5_retry,roman_urdu,0,E03,easy,answer,1,5,ok,1,1,0,2.231,1.925,0.306,5083,19,5102,1,"SELECT COUNT(*) AS canceled_orders
+FROM orders
+WHERE order_status = 'canceled'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:14
+C5_retry,roman_urdu,0,E04,easy,answer,1,4,ok,1,1,0,1.486,1.161,0.324,5082,11,5093,1,"SELECT COUNT(*) AS total_sellers
+FROM sellers",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:14
+C5_retry,roman_urdu,0,E05,easy,answer,1,9,ok,1,1,0,1.666,1.357,0.309,5088,22,5110,1,"SELECT COUNT(*) AS unknown_category_products
+FROM products
+WHERE product_category_name IS NULL",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:14
+C5_retry,roman_urdu,0,E06,easy,answer,1,6,ok,1,1,0,2.111,1.788,0.322,5084,17,5101,1,"SELECT AVG(price) AS average_item_price
+FROM order_items",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:15
+C5_retry,roman_urdu,0,E07,easy,answer,1,9,ok,1,1,0,1.801,1.479,0.323,5089,15,5104,1,"SELECT MAX(price) AS max_price
+FROM order_items",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:15
+C5_retry,roman_urdu,0,E08,easy,answer,1,6,ok,1,1,0,2.655,1.423,1.232,5083,19,5102,1,"SELECT AVG(review_score) AS average_review_score
+FROM order_reviews",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:16
+C5_retry,roman_urdu,0,E09,easy,answer,1,7,ok,1,1,0,1.602,1.288,0.313,5086,23,5109,1,"SELECT COUNT(*) AS five_star_reviews
+FROM order_reviews
+WHERE review_score = 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:16
+C5_retry,roman_urdu,0,E10,easy,answer,1,6,ok,1,1,0,1.55,1.235,0.315,5084,19,5103,1,"SELECT COUNT(*) AS seller_count
+FROM sellers
+WHERE seller_state = 'SP'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:17
+C5_retry,roman_urdu,0,E11,easy,answer,1,10,ok,1,1,0,2.848,1.804,1.045,5092,12,5104,5,"SELECT DISTINCT payment_type 
+FROM order_payments",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:18
+C5_retry,roman_urdu,0,E12,easy,answer,1,8,ok,1,1,0,1.516,1.199,0.318,5088,19,5107,1,"SELECT SUM(payment_value) AS total_payment_value
+FROM order_payments",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:18
+C5_retry,roman_urdu,0,E13,easy,answer,1,10,ok,1,1,0,1.867,1.555,0.312,5089,19,5108,1,"SELECT MAX(payment_installments) AS max_installments
+FROM order_payments",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:18
+C5_retry,roman_urdu,0,E14,easy,answer,1,6,ok,1,1,0,1.708,1.164,0.545,5088,35,5123,1,"SELECT COUNT(*) AS orders_in_2017
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:19
+C5_retry,roman_urdu,0,E15,easy,answer,1,9,ok,1,1,0,1.795,1.493,0.302,5089,19,5108,1,"SELECT MIN(order_purchase_timestamp) AS first_order_date
+FROM orders",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:19
+C5_retry,roman_urdu,0,E16,easy,answer,1,7,ok,1,1,0,1.756,1.437,0.32,5085,28,5113,8,"SELECT order_status, COUNT(*) AS order_count
+FROM orders
+GROUP BY order_status
+ORDER BY order_count DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:20
+C5_retry,roman_urdu,0,E17,easy,answer,1,8,ok,1,1,0,1.549,1.228,0.321,5086,29,5115,1,"SELECT AVG(payment_installments) AS average_installments
+FROM order_payments
+WHERE payment_type = 'credit_card'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:20
+C5_retry,roman_urdu,0,E18,easy,answer,1,9,ok,1,1,0,1.496,1.177,0.318,5090,32,5122,1,"SELECT COUNT(*) AS reviews_with_comment
+FROM order_reviews
+WHERE review_comment_message IS NOT NULL AND review_comment_message <> ''",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:20
+C5_retry,roman_urdu,0,E19,easy,answer,1,8,ok,1,1,0,1.453,1.128,0.325,5087,21,5108,1,"SELECT SUM(freight_value) AS total_freight_value
+FROM order_items",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:21
+C5_retry,roman_urdu,0,M02,medium,answer,2,10,ok,1,1,0,2.652,1.389,1.263,5090,55,5145,27,"SELECT c.customer_state, COUNT(o.order_id) AS total_orders
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+GROUP BY c.customer_state
+ORDER BY total_orders DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:22
+C5_retry,roman_urdu,0,M03,medium,answer,2,7,ok,1,1,0,1.609,1.236,0.373,5085,55,5140,23,"SELECT s.seller_state, SUM(oi.price) AS total_revenue
+FROM order_items oi
+JOIN sellers s ON s.seller_id = oi.seller_id
+GROUP BY s.seller_state
+ORDER BY total_revenue DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:22
+C5_retry,roman_urdu,0,M04,medium,answer,2,11,ok,1,1,0,1.966,1.581,0.385,5089,72,5161,4,"SELECT op.payment_type, SUM(op.payment_value) AS total_payment_value
+FROM orders o
+JOIN order_payments op ON o.order_id = op.order_id
+WHERE o.order_status = 'delivered'
+GROUP BY op.payment_type
+ORDER BY total_payment_value DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:23
+C5_retry,roman_urdu,0,M05,medium,answer,2,8,ok,1,1,0,1.656,1.285,0.371,5086,48,5134,1,"SELECT AVG(r.review_score) AS average_review_score
+FROM orders o
+JOIN order_reviews r ON r.order_id = o.order_id
+WHERE o.order_status = 'delivered'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:23
+C5_retry,roman_urdu,0,M06,medium,answer,1,12,ok,1,1,0,1.743,1.397,0.346,5099,54,5153,12,"SELECT EXTRACT(MONTH FROM order_purchase_timestamp) AS month, COUNT(*) AS total_orders
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+GROUP BY 1
+ORDER BY 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:23
+C5_retry,roman_urdu,0,M07,medium,answer,1,12,ok,1,1,0,1.735,1.184,0.551,5098,47,5145,5,"SELECT oi.seller_id, COUNT(DISTINCT oi.order_id) AS unique_orders
+FROM order_items oi
+GROUP BY oi.seller_id
+ORDER BY unique_orders DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:24
+C5_retry,roman_urdu,0,M08,medium,answer,3,16,ok,1,1,0,1.899,1.305,0.593,5098,95,5193,5,"SELECT t.product_category_name_english AS category, AVG(oi.price) AS average_price
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id
+JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name
+GROUP BY t.product_category_name_english
+ORDER BY average_price DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:24
+C5_retry,roman_urdu,0,M09,medium,answer,3,16,ok,1,1,0,1.772,1.329,0.443,5096,80,5176,5,"SELECT c.customer_state, AVG(oi.freight_value) AS avg_freight
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+JOIN order_items oi ON oi.order_id = o.order_id
+GROUP BY c.customer_state
+ORDER BY avg_freight DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:25
+C5_retry,roman_urdu,0,M10,medium,answer,1,16,ok,1,1,0,1.622,1.267,0.355,5096,66,5162,1,"SELECT AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400.0) AS avg_delivery_days
+FROM orders
+WHERE order_status = 'delivered'
+  AND order_delivered_customer_date IS NOT NULL",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:25
+C5_retry,roman_urdu,0,M11,medium,answer,1,10,ok,1,1,0,1.698,1.384,0.314,5089,29,5118,1,"SELECT COUNT(*) AS late_deliveries
+FROM orders
+WHERE order_delivered_customer_date > order_estimated_delivery_date",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:26
+C5_retry,roman_urdu,0,M12,medium,answer,1,11,ok,1,1,0,1.99,1.238,0.752,5090,47,5137,1,"SELECT COUNT(*) FROM (
+  SELECT order_id
+  FROM order_items
+  GROUP BY order_id
+  HAVING COUNT(order_item_id) > 1
+) multi_item_orders",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:26
+C5_retry,roman_urdu,0,M13,medium,answer,3,11,ok,1,1,0,2.617,1.48,1.137,5091,111,5202,5,"SELECT c.customer_state, SUM(p.payment_value) AS total_payment_value
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+JOIN (
+    SELECT order_id, SUM(payment_value) AS payment_value
+    FROM order_payments
+    GROUP BY order_id
+) p ON p.order_id = o.order_id
+GROUP BY c.customer_state
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:28
+C5_retry,roman_urdu,0,M14,medium,answer,1,11,ok,1,1,0,1.619,1.273,0.346,5096,56,5152,18,"SELECT oi.seller_id, SUM(oi.price) AS total_revenue
+FROM order_items oi
+GROUP BY oi.seller_id
+HAVING SUM(oi.price) > 100000
+ORDER BY total_revenue DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:28
+C5_retry,roman_urdu,0,M15,medium,answer,2,13,ok,1,1,0,1.78,1.232,0.549,5100,95,5195,8,"SELECT EXTRACT(MONTH FROM o.order_purchase_timestamp) AS month,
+       SUM(oi.price) AS total_revenue
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018
+GROUP BY 1
+ORDER BY 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:28
+C5_retry,roman_urdu,0,M16,medium,answer,1,16,ok,1,1,0,1.859,1.275,0.584,5102,47,5149,5,"SELECT c.customer_city, COUNT(DISTINCT c.customer_unique_id) AS unique_customers
+FROM customers c
+GROUP BY c.customer_city
+ORDER BY unique_customers DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:29
+C5_retry,roman_urdu,0,M17,medium,answer,2,11,ok,0,1,0,2.498,1.923,0.575,5088,91,5179,8,"SELECT o.order_status, AVG(p.total_payment) AS average_payment_value
+FROM orders o
+JOIN (
+    SELECT order_id, SUM(payment_value) AS total_payment
+    FROM order_payments
+    GROUP BY order_id
+) p ON o.order_id = p.order_id
+GROUP BY o.order_status
+ORDER BY average_payment_value DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:30
+C5_retry,roman_urdu,0,M18,medium,answer,2,11,ok,1,1,0,1.647,1.154,0.493,5091,48,5139,1,"SELECT COUNT(DISTINCT p.product_id) AS products_with_translation
+FROM products p
+JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:30
+C5_retry,roman_urdu,0,M19,medium,answer,2,9,ok,0,1,0,1.955,1.589,0.366,5087,55,5142,23,"SELECT s.seller_state, AVG(oi.price) AS average_price
+FROM order_items oi
+JOIN sellers s ON s.seller_id = oi.seller_id
+GROUP BY s.seller_state
+ORDER BY average_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:30
+C5_retry,roman_urdu,0,M20,medium,answer,2,17,ok,1,1,0,2.115,1.369,0.745,5100,76,5176,1,"SELECT COUNT(DISTINCT o.order_id) AS orders_with_score_1
+FROM orders o
+JOIN order_reviews r ON r.order_id = o.order_id
+WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018
+  AND r.review_score = 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:31
+C5_retry,roman_urdu,0,M21,medium,answer,3,8,ok,0,1,0,2.027,1.487,0.54,5086,77,5163,27,"SELECT c.customer_state, AVG(r.review_score) AS average_review_score
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+JOIN order_reviews r ON r.order_id = o.order_id
+GROUP BY c.customer_state
+ORDER BY average_review_score DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:32
+C5_retry,roman_urdu,0,M22,medium,answer,1,18,ok,1,1,0,1.533,1.202,0.331,5101,43,5144,1,"SELECT COUNT(DISTINCT order_id) AS credit_card_orders
+FROM order_payments
+WHERE payment_type = 'credit_card'
+  AND payment_installments >= 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:32
+C5_retry,roman_urdu,0,H02,hard,answer,2,25,ok,1,1,0,1.918,1.382,0.536,5119,215,5334,12,"WITH monthly_revenue AS (
+  SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+         SUM(oi.price) AS revenue
+  FROM orders o
+  JOIN order_items oi ON oi.order_id = o.order_id
+  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+),
+lagged_revenue AS (
+  SELECT month,
+         revenue,
+         LAG(revenue) OVER (ORDER BY month) AS prev_revenue
+  FROM monthly_revenue
+)
+SELECT month,
+       revenue,
+       CASE 
+         WHEN prev_revenue IS NULL OR prev_revenue = 0 THEN NULL
+         ELSE 100.0 * (revenue - prev_revenue) / prev_revenue
+       END AS growth_percent
+FROM lagged_revenue
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:33
+C5_retry,roman_urdu,0,H03,hard,answer,2,17,ok,1,1,0,1.802,1.418,0.384,5100,149,5249,23,"WITH seller_revenue AS (
+  SELECT s.seller_state, s.seller_id, SUM(oi.price) AS revenue
+  FROM sellers s
+  JOIN order_items oi ON s.seller_id = oi.seller_id
+  GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+  SELECT seller_state, seller_id, revenue,
+         ROW_NUMBER() OVER (PARTITION BY seller_state ORDER BY revenue DESC) AS rnk
+  FROM seller_revenue
+)
+SELECT seller_state, seller_id, revenue
+FROM ranked_sellers
+WHERE rnk = 1
+ORDER BY seller_state",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:33
+C5_retry,roman_urdu,0,H04,hard,answer,2,20,ok,1,1,0,4.085,2.332,1.753,5110,104,5214,1,"WITH customer_order_counts AS (
+  SELECT c.customer_unique_id, COUNT(o.order_id) AS order_count
+  FROM orders o
+  JOIN customers c ON c.customer_id = o.customer_id
+  GROUP BY c.customer_unique_id
+)
+SELECT 100.0 * COUNT(*) FILTER (WHERE order_count > 1) / COUNT(*) AS repeat_customer_percentage
+FROM customer_order_counts",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:35
+C5_retry,roman_urdu,0,H05,hard,answer,2,19,ok,0,1,0,2.408,1.878,0.53,5101,113,5214,27,"SELECT c.customer_state,
+       100.0 * COUNT(*) FILTER (WHERE o.order_delivered_customer_date > o.order_estimated_delivery_date) / COUNT(*) AS late_delivery_pct
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+WHERE o.order_status = 'delivered'
+  AND o.order_delivered_customer_date IS NOT NULL
+GROUP BY c.customer_state
+ORDER BY late_delivery_pct DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:35
+C5_retry,roman_urdu,0,H06,hard,answer,1,17,ok,0,1,0,1.797,1.329,0.467,5097,46,5143,1226,"SELECT oi.seller_id
+FROM order_items oi
+GROUP BY oi.seller_id
+HAVING AVG(oi.price) > (
+    SELECT AVG(price)
+    FROM order_items
+)",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:36
+C5_retry,roman_urdu,0,H07,hard,answer,4,20,ok,1,1,0,2.362,1.651,0.711,5109,262,5371,12,"WITH monthly_category_revenue AS (
+  SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+         t.product_category_name_english AS category,
+         SUM(oi.price) AS total_revenue,
+         ROW_NUMBER() OVER (PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') ORDER BY SUM(oi.price) DESC) AS rn
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  JOIN products p ON oi.product_id = p.product_id
+  JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+    AND t.product_category_name_english IS NOT NULL
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'), t.product_category_name_english
+)
+SELECT month, category, total_revenue
+FROM monthly_category_revenue
+WHERE rn = 1
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:36
+C5_retry,roman_urdu,0,H08,hard,answer,1,17,ok,1,1,0,1.604,1.24,0.364,5108,112,5220,12,"WITH monthly_orders AS (
+  SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
+         COUNT(*) AS order_count
+  FROM orders
+  WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+  GROUP BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM')
+)
+SELECT month,
+       SUM(order_count) OVER (ORDER BY month) AS cumulative_orders
+FROM monthly_orders
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:37
+C5_retry,roman_urdu,0,H09,hard,answer,2,23,ok,1,1,0,2.018,1.321,0.696,5107,140,5247,1,"WITH order_item_totals AS (
+    SELECT order_id, SUM(price + freight_value) AS item_total
+    FROM order_items
+    GROUP BY order_id
+),
+order_payment_totals AS (
+    SELECT order_id, SUM(payment_value) AS payment_total
+    FROM order_payments
+    GROUP BY order_id
+)
+SELECT COUNT(*) AS mismatched_orders
+FROM order_item_totals it
+JOIN order_payment_totals pt ON it.order_id = pt.order_id
+WHERE ABS(it.item_total - pt.payment_total) > 1.0",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:38
+C5_retry,roman_urdu,0,H10,hard,answer,1,14,ok,0,1,0,1.461,1.132,0.329,5095,50,5145,5,"SELECT payment_type,
+       100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS payment_type_percentage
+FROM order_payments
+GROUP BY payment_type
+ORDER BY payment_type_percentage DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:38
+C5_retry,roman_urdu,0,H11,hard,answer,1,18,ok,1,1,0,1.561,1.238,0.323,5099,98,5197,5,"SELECT o.order_id,
+       EXTRACT(EPOCH FROM (o.order_delivered_customer_date - o.order_estimated_delivery_date)) / 86400.0 AS delay_days
+FROM orders o
+WHERE o.order_status = 'delivered'
+  AND o.order_delivered_customer_date > o.order_estimated_delivery_date
+ORDER BY delay_days DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:38
+C5_retry,roman_urdu,0,H12,hard,answer,1,15,ok,1,1,0,1.64,1.194,0.446,5095,50,5145,1,"SELECT COUNT(*) AS multi_seller_orders
+FROM (
+    SELECT order_id
+    FROM order_items
+    GROUP BY order_id
+    HAVING COUNT(DISTINCT seller_id) >= 2
+) t",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:39
+C5_retry,roman_urdu,0,H13,hard,answer,3,15,ok,1,1,0,2.607,1.651,0.955,5103,85,5188,5,"SELECT c.customer_unique_id, SUM(p.payment_value) AS total_payment_value
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+JOIN order_payments p ON p.order_id = o.order_id
+GROUP BY c.customer_unique_id
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:40
+C5_retry,roman_urdu,0,H14,hard,answer,3,28,ok,0,1,0,1.653,1.235,0.418,5111,120,5231,13,"SELECT t.product_category_name_english AS category, AVG(oi.price) AS average_price
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id
+JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name
+GROUP BY t.product_category_name_english
+HAVING COUNT(*) >= 500 AND AVG(oi.price) > (SELECT AVG(price) FROM order_items)
+ORDER BY average_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:40
+C5_retry,roman_urdu,0,U01,special,abstain,0,5,unanswerable,1,1,0,1.12,1.12,0.0,5085,19,5104,0,,Database mein mausam ki koi maloomat maujood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:40
+C5_retry,roman_urdu,0,U02,special,abstain,0,6,unanswerable,1,1,0,1.475,1.475,0.0,5083,16,5099,0,,Database mein sellers ke phone numbers maujood nahi hain.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:40
+C5_retry,roman_urdu,0,U03,special,abstain,0,7,unanswerable,1,1,0,1.194,1.194,0.0,5088,19,5107,0,,Database mein customers ki age ki maloomat maujood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:40
+C5_retry,roman_urdu,0,U04,special,abstain,0,6,unanswerable,1,1,0,1.312,1.312,0.0,5087,17,5104,0,,Database mein profit ki maloomat maujood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:40
+C5_retry,roman_urdu,0,A01,special,ambiguous,3,6,unanswerable,1,1,0,1.336,1.336,0.0,5085,21,5106,0,,"Achi category"" ki koi specific definition database mein maujood nahi hai.",,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:40
+C5_retry,roman_urdu,0,A02,special,ambiguous,1,7,ok,0,1,0,1.897,1.547,0.35,5084,36,5120,1,"SELECT seller_id, SUM(price) AS total_revenue
+FROM order_items
+GROUP BY seller_id
+ORDER BY total_revenue DESC
+LIMIT 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:40
+C5_retry,roman_urdu,0,A03,special,ambiguous,1,3,ok,1,1,0,1.672,1.182,0.49,5081,19,5100,1,"SELECT COUNT(DISTINCT customer_unique_id) AS total_customers
+FROM customers",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:41
+C0_names_only,roman_urdu,1,E01,easy,answer,1,6,ok,1,1,0,1.75,1.393,0.357,445,9,454,1,SELECT COUNT(*) AS total_orders FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:43
+C0_names_only,roman_urdu,1,E02,easy,answer,1,6,ok,1,1,0,1.224,0.91,0.314,446,19,465,1,SELECT count(*) AS total_delivered_orders FROM orders WHERE order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:46
+C0_names_only,roman_urdu,1,E03,easy,answer,1,5,ok,1,1,0,1.168,0.863,0.305,444,19,463,1,SELECT count(*) AS canceled_orders_count FROM orders WHERE order_status = 'canceled',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:51
+C0_names_only,roman_urdu,1,E04,easy,answer,1,4,ok,1,1,0,1.196,0.895,0.301,443,9,452,1,SELECT COUNT(*) AS total_sellers FROM sellers,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:44:55
+C0_names_only,roman_urdu,1,E05,easy,answer,1,9,ok,1,1,0,1.488,1.175,0.313,449,27,476,1,SELECT COUNT(*) AS products_without_category FROM products WHERE product_category_name IS NULL OR product_category_name = '',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:00
+C0_names_only,roman_urdu,1,E06,easy,answer,1,6,ok,1,1,0,1.211,0.886,0.325,445,15,460,1,SELECT avg(price) AS average_item_price FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:04
+C0_names_only,roman_urdu,1,E07,easy,answer,1,9,ok,1,1,0,1.24,0.915,0.324,450,16,466,1,SELECT MAX(price) AS max_item_price FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:08
+C0_names_only,roman_urdu,1,E08,easy,answer,1,6,ok,1,1,0,1.292,0.862,0.43,444,17,461,1,SELECT AVG(review_score) AS average_review_score FROM order_reviews,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:12
+C0_names_only,roman_urdu,1,E09,easy,answer,1,7,ok,1,1,0,1.415,1.097,0.318,447,20,467,1,SELECT count(*) AS five_star_reviews FROM order_reviews WHERE review_score = 5,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:17
+C0_names_only,roman_urdu,1,E10,easy,answer,1,6,ok,1,1,0,1.337,1.031,0.306,445,17,462,1,SELECT count(*) AS total_sellers FROM sellers WHERE seller_state = 'SP',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:21
+C0_names_only,roman_urdu,1,E11,easy,answer,1,10,ok,1,1,0,1.224,0.898,0.326,453,9,462,5,SELECT DISTINCT payment_type FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:25
+C0_names_only,roman_urdu,1,E12,easy,answer,1,8,ok,1,1,0,1.409,1.089,0.32,449,18,467,1,SELECT SUM(payment_value) AS total_payment_value FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:29
+C0_names_only,roman_urdu,1,E13,easy,answer,1,10,ok,1,1,0,1.423,1.109,0.314,450,18,468,1,SELECT MAX(payment_installments) AS max_installments FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:34
+C0_names_only,roman_urdu,1,E14,easy,answer,1,6,ok,1,1,0,1.841,1.311,0.53,449,31,480,1,SELECT COUNT(order_id) AS total_orders FROM orders WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:38
+C0_names_only,roman_urdu,1,E15,easy,answer,1,9,ok,1,1,0,1.566,1.257,0.308,450,17,467,1,SELECT MIN(order_purchase_timestamp) AS first_order_date FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:42
+C0_names_only,roman_urdu,1,E16,easy,answer,1,7,ok,1,1,0,1.328,0.998,0.331,446,23,469,8,"SELECT order_status, COUNT(order_id) AS total_orders FROM orders GROUP BY order_status",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:47
+C0_names_only,roman_urdu,1,E17,easy,answer,1,8,ok,1,1,0,1.446,1.125,0.321,447,27,474,1,SELECT AVG(payment_installments) AS average_installments FROM order_payments WHERE payment_type = 'credit_card',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:51
+C0_names_only,roman_urdu,1,E18,easy,answer,1,9,ok,1,1,0,1.405,1.065,0.341,451,36,487,1,SELECT count(review_id) AS total_reviews_with_comments FROM order_reviews WHERE review_comment_message IS NOT NULL AND review_comment_message <> '',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:45:55
+C0_names_only,roman_urdu,1,E19,easy,answer,1,8,ok,1,1,0,1.475,1.125,0.349,448,19,467,1,SELECT SUM(freight_value) AS total_freight_value FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:00
+C0_names_only,roman_urdu,1,M01,medium,answer,3,12,ok,0,1,0,1.506,1.006,0.5,454,125,579,10,"SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS product_category, SUM(oi.price + oi.freight_value) AS total_revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name GROUP BY COALESCE(t.product_category_name_english, p.product_category_name) ORDER BY total_revenue DESC LIMIT 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:04
+C0_names_only,roman_urdu,1,M02,medium,answer,2,10,ok,1,1,0,1.758,1.077,0.681,451,50,501,27,"SELECT c.customer_state, COUNT(o.order_id) AS total_orders FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_state ORDER BY total_orders DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:08
+C0_names_only,roman_urdu,1,M03,medium,answer,2,7,ok,0,1,0,1.513,1.087,0.427,446,70,516,23,"SELECT s.seller_state, SUM(p.payment_value) AS total_revenue FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id JOIN order_payments p ON oi.order_id = p.order_id GROUP BY s.seller_state ORDER BY total_revenue DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:12
+C0_names_only,roman_urdu,1,M04,medium,answer,2,11,ok,1,1,0,1.398,1.017,0.381,450,73,523,4,"SELECT 
+    op.payment_type AS payment_type, 
+    SUM(op.payment_value) AS total_payment_value
+FROM orders o
+JOIN order_payments op ON o.order_id = op.order_id
+WHERE o.order_status = 'delivered'
+GROUP BY op.payment_type",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:17
+C0_names_only,roman_urdu,1,M05,medium,answer,2,8,ok,1,1,0,1.327,0.957,0.37,447,45,492,1,SELECT avg(r.review_score) AS average_review_score FROM orders o JOIN order_reviews r ON o.order_id = r.order_id WHERE o.order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:21
+C0_names_only,roman_urdu,1,M06,medium,answer,1,12,ok,1,1,0,1.417,1.04,0.377,460,75,535,12,"SELECT 
+    EXTRACT(MONTH FROM order_purchase_timestamp) AS month_number,
+    COUNT(order_id) AS total_orders
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+GROUP BY EXTRACT(MONTH FROM order_purchase_timestamp)
+ORDER BY month_number",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:25
+C0_names_only,roman_urdu,1,M07,medium,answer,1,12,ok,1,1,0,1.588,0.967,0.621,459,40,499,5,"SELECT seller_id, COUNT(DISTINCT order_id) AS total_orders
+FROM order_items
+GROUP BY seller_id
+ORDER BY total_orders DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:30
+C0_names_only,roman_urdu,1,M08,medium,answer,3,16,ok,1,1,0,1.399,0.984,0.415,459,93,552,5,"SELECT t.product_category_name_english AS product_category_english, AVG(oi.price) AS average_price FROM order_items oi JOIN products p ON oi.product_id = p.product_id JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name GROUP BY t.product_category_name_english ORDER BY average_price DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:34
+C0_names_only,roman_urdu,1,M09,medium,answer,3,16,ok,1,1,0,1.374,0.918,0.455,457,78,535,5,"SELECT c.customer_state, AVG(oi.freight_value) AS average_freight_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id GROUP BY c.customer_state ORDER BY average_freight_value DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:38
+C0_names_only,roman_urdu,1,M10,medium,answer,1,16,ok,1,1,0,1.349,1.0,0.349,457,70,527,1,SELECT AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400) AS average_delivery_time_days FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL AND order_purchase_timestamp IS NOT NULL,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:42
+C0_names_only,roman_urdu,1,M11,medium,answer,1,10,ok,1,1,0,1.194,0.879,0.315,450,28,478,1,SELECT count(*) AS late_deliveries_count FROM orders WHERE order_delivered_customer_date > order_estimated_delivery_date,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:46
+C0_names_only,roman_urdu,1,M12,medium,answer,1,11,ok,1,1,0,1.633,0.941,0.692,451,35,486,1,SELECT count(*) AS total_orders FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING count(*) > 1) AS multi_item_orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:51
+C0_names_only,roman_urdu,1,M13,medium,answer,3,11,ok,1,1,0,1.549,1.019,0.53,452,86,538,5,"SELECT 
+    c.customer_state,
+    SUM(op.payment_value) AS total_payment_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_payments op ON o.order_id = op.order_id
+GROUP BY c.customer_state
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:55
+C0_names_only,roman_urdu,1,M14,medium,answer,1,11,ok,0,1,0,1.348,0.95,0.398,457,74,531,19,"SELECT s.seller_id, SUM(oi.price + oi.freight_value) AS total_revenue FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id GROUP BY s.seller_id HAVING SUM(oi.price + oi.freight_value) > 100000",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:46:59
+C0_names_only,roman_urdu,1,M15,medium,answer,2,13,ok,0,1,0,1.611,1.064,0.547,461,121,582,10,"SELECT 
+    EXTRACT(MONTH FROM o.order_delivered_customer_date) AS month,
+    SUM(oi.price + oi.freight_value) AS total_revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018
+GROUP BY EXTRACT(MONTH FROM o.order_delivered_customer_date)
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:47:04
+C0_names_only,roman_urdu,1,M16,medium,answer,1,16,ok,1,1,0,1.587,1.006,0.581,463,40,503,5,"SELECT customer_city, COUNT(DISTINCT customer_unique_id) AS total_unique_customers FROM customers GROUP BY customer_city ORDER BY total_unique_customers DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:47:08
+C0_names_only,roman_urdu,1,M17,medium,answer,2,11,ok,1,1,0,1.651,1.252,0.4,449,49,498,8,"SELECT o.order_status, AVG(p.payment_value) AS average_payment_value FROM orders o JOIN order_payments p ON o.order_id = p.order_id GROUP BY o.order_status",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:47:13
+C0_names_only,roman_urdu,1,M18,medium,answer,2,11,ok,1,1,0,1.474,0.907,0.566,452,58,510,1,SELECT count(DISTINCT t.product_id) AS total_products_with_translation FROM products t JOIN product_category_name_translation tr ON t.product_category_name = tr.product_category_name WHERE t.product_category_name IS NOT NULL,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:47:17
+C0_names_only,roman_urdu,1,M19,medium,answer,2,9,ok,1,1,0,1.559,1.193,0.366,448,47,495,23,"SELECT s.seller_state, AVG(oi.price) AS average_item_price FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id GROUP BY s.seller_state",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:47:21
+C0_names_only,roman_urdu,1,M20,medium,answer,2,17,error,0,1,0,1.148,1.148,0.0,461,109,570,0,"SELECT count(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'
+  AND o.order_delivered_customer_timestamp >= '2018-01-01'
+  AND o.order_delivered_customer_timestamp < '2019-01-01'
+  AND r.review_score = 1",column o.order_delivered_customer_timestamp does not exist,column o.order_delivered_customer_timestamp does not exist,gemini,gemini-3.5-flash-lite,2026-12-01T15:47:25
+C0_names_only,roman_urdu,1,M21,medium,answer,3,8,ok,0,1,0,1.432,0.966,0.466,447,72,519,27,"SELECT c.customer_state, AVG(r.review_score) AS average_review_score FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_reviews r ON o.order_id = r.order_id GROUP BY c.customer_state ORDER BY average_review_score DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:47:30
+C0_names_only,roman_urdu,1,M22,medium,answer,1,18,ok,1,1,0,1.38,1.062,0.318,462,37,499,1,SELECT count(DISTINCT order_id) AS total_orders FROM order_payments WHERE payment_type = 'credit_card' AND payment_installments >= 10,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:47:34
+C0_names_only,roman_urdu,1,H01,hard,answer,3,28,ok,0,1,0,1.702,1.27,0.433,476,230,706,5,"WITH category_revenue AS (
+    SELECT 
+        COALESCE(t.product_category_name_english, p.product_category_name) AS category_english,
+        SUM(oi.price + oi.freight_value) AS revenue
+    FROM order_items oi
+    JOIN products p ON oi.product_id = p.product_id
+    JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+    GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+),
+total_revenue AS (
+    SELECT SUM(revenue) AS overall_revenue FROM category_revenue
+)
+SELECT 
+    cr.category_english,
+    cr.revenue,
+    ROUND((cr.revenue * 100.0 / tr.overall_revenue), 2) AS revenue_share_percent
+FROM category_revenue cr
+CROSS JOIN total_revenue tr
+ORDER BY cr.revenue DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:47:38
+C0_names_only,roman_urdu,1,H02,hard,answer,2,25,ok,0,1,0,1.916,1.389,0.527,480,253,733,12,"WITH monthly_revenue AS (
+    SELECT 
+        TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS order_month,
+        SUM(oi.price + oi.freight_value) AS revenue
+    FROM orders o
+    JOIN order_items oi ON o.order_id = oi.order_id
+    WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+    GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+),
+revenue_with_lag AS (
+    SELECT 
+        order_month,
+        revenue,
+        LAG(revenue) OVER (ORDER BY order_month) AS prev_revenue
+    FROM monthly_revenue
+)
+SELECT 
+    order_month,
+    revenue,
+    ROUND(
+        CASE 
+            WHEN prev_revenue IS NULL OR prev_revenue = 0 THEN NULL
+            ELSE ((revenue - prev_revenue) / prev_revenue) * 100
+        END, 2
+    ) AS growth_percent
+FROM revenue_with_lag
+ORDER BY order_month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:47:43
+C0_names_only,roman_urdu,1,H03,hard,answer,2,17,ok,0,1,0,1.672,1.275,0.397,461,169,630,23,"WITH seller_revenue AS (
+    SELECT 
+        s.seller_state AS state,
+        s.seller_id,
+        SUM(oi.price + oi.freight_value) AS revenue
+    FROM sellers s
+    JOIN order_items oi ON s.seller_id = oi.seller_id
+    GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+    SELECT 
+        state,
+        seller_id,
+        revenue,
+        ROW_NUMBER() OVER (PARTITION BY state ORDER BY revenue DESC) as rn
+    FROM seller_revenue
+)
+SELECT 
+    state,
+    seller_id,
+    revenue
+FROM ranked_sellers
+WHERE rn = 1
+ORDER BY state",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:47:47
+C0_names_only,roman_urdu,1,H04,hard,answer,2,20,ok,1,1,0,2.678,1.125,1.553,471,115,586,1,"WITH customer_orders AS (
+    SELECT customer_unique_id, COUNT(order_id) AS total_orders
+    FROM customers
+    JOIN orders ON customers.customer_id = orders.customer_id
+    GROUP BY customer_unique_id
+)
+SELECT 
+    ROUND(
+        SUM(CASE WHEN total_orders > 1 THEN 1 ELSE 0 END)::numeric * 100.0 / COUNT(*), 
+        2
+    ) AS repeat_customer_percentage
+FROM customer_orders",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:47:52
+C0_names_only,roman_urdu,1,H05,hard,answer,2,19,ok,0,1,0,1.792,1.259,0.533,462,147,609,27,"SELECT 
+    c.customer_state,
+    ROUND(
+        COUNT(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 1 END) * 100.0 / COUNT(*), 
+        2
+    ) AS late_delivery_percentage
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+WHERE o.order_status = 'delivered'
+  AND o.order_delivered_customer_date IS NOT NULL
+  AND o.order_estimated_delivery_date IS NOT NULL
+GROUP BY c.customer_state
+ORDER BY late_delivery_percentage DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:47:56
+C0_names_only,roman_urdu,1,H06,hard,answer,1,17,ok,0,1,0,1.645,1.077,0.568,458,74,532,1226,"SELECT
+    s.seller_id
+FROM
+    sellers s
+JOIN
+    order_items oi ON s.seller_id = oi.seller_id
+GROUP BY
+    s.seller_id
+HAVING
+    AVG(oi.price) > (
+        SELECT AVG(price) 
+        FROM order_items
+    )",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:00
+C0_names_only,roman_urdu,1,H07,hard,answer,4,20,ok,0,1,0,2.102,1.435,0.667,470,327,797,12,"WITH monthly_category_revenue AS (
+    SELECT 
+        TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS mahina,
+        COALESCE(t.product_category_name_english, p.product_category_name) AS english_category_name,
+        SUM(oi.price + oi.freight_value) AS total_revenue,
+        ROW_NUMBER() OVER (PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') ORDER BY SUM(oi.price + oi.freight_value) DESC) as rn
+    FROM orders o
+    JOIN order_items oi ON o.order_id = oi.order_id
+    JOIN products p ON oi.product_id = p.product_id
+    LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+    WHERE o.order_purchase_timestamp >= '2017-01-01' 
+      AND o.order_purchase_timestamp < '2018-01-01'
+    GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'), COALESCE(t.product_category_name_english, p.product_category_name)
+)
+SELECT mahina, english_category_name, total_revenue
+FROM monthly_category_revenue
+WHERE rn = 1
+ORDER BY mahina",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:04
+C0_names_only,roman_urdu,1,H08,hard,answer,1,17,ok,1,1,0,1.795,1.394,0.401,469,122,591,12,"WITH monthly_orders AS (
+    SELECT 
+        TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
+        COUNT(order_id) AS order_count
+    FROM orders
+    WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+    GROUP BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM')
+)
+SELECT 
+    month,
+    SUM(order_count) OVER (ORDER BY month) AS cumulative_orders
+FROM monthly_orders
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:08
+C0_names_only,roman_urdu,1,H09,hard,answer,2,23,ok,1,1,0,2.662,1.336,1.326,468,144,612,1,"SELECT COUNT(*) FROM (
+    SELECT o.order_id
+    FROM orders o
+    JOIN (
+        SELECT order_id, SUM(price + freight_value) AS items_total
+        FROM order_items
+        GROUP BY order_id
+    ) oi ON o.order_id = oi.order_id
+    JOIN (
+        SELECT order_id, SUM(payment_value) AS payment_total
+        FROM order_payments
+        GROUP BY order_id
+    ) op ON o.order_id = op.order_id
+    WHERE ABS(op.payment_total - oi.items_total) > 1
+) subquery",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:14
+C0_names_only,roman_urdu,1,H10,hard,answer,1,14,ok,0,1,0,1.559,1.23,0.328,456,54,510,5,"SELECT 
+    payment_type,
+    COUNT(*) * 100.0 / SUM(COUNT(*)) OVER () AS payment_share_percent
+FROM order_payments
+GROUP BY payment_type
+ORDER BY payment_share_percent DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:17
+C0_names_only,roman_urdu,1,H11,hard,answer,1,18,ok,0,1,0,1.556,1.239,0.316,460,68,528,5,"SELECT o.order_id, EXTRACT(DAY FROM o.order_delivered_customer_date - o.order_estimated_delivery_date) AS delay_days FROM orders o WHERE o.order_delivered_customer_date > o.order_estimated_delivery_date ORDER BY delay_days DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:21
+C0_names_only,roman_urdu,1,H12,hard,answer,1,15,ok,0,1,0,1.505,0.993,0.511,456,35,491,1278,SELECT COUNT(DISTINCT order_id) AS total_orders FROM order_items GROUP BY order_id HAVING COUNT(DISTINCT seller_id) >= 2,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:25
+C0_names_only,roman_urdu,1,H13,hard,answer,3,15,ok,1,1,0,2.281,1.089,1.192,464,85,549,5,"SELECT c.customer_unique_id, SUM(p.payment_value) AS total_payment_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_payments p ON o.order_id = p.order_id
+GROUP BY c.customer_unique_id
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:30
+C0_names_only,roman_urdu,1,H14,hard,answer,3,28,ok,1,1,0,2.118,1.628,0.49,472,182,654,13,"SELECT
+    COALESCE(t.product_category_name_english, p.product_category_name) AS category_name,
+    AVG(oi.price) AS average_item_price,
+    COUNT(oi.order_id) AS total_items_sold
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+HAVING COUNT(oi.order_id) >= 500
+   AND AVG(oi.price) > (SELECT AVG(price) FROM order_items)
+ORDER BY average_item_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:34
+C0_names_only,roman_urdu,1,U01,special,abstain,0,5,unanswerable,1,1,0,0.944,0.944,0.0,446,16,462,0,,Mausam ki malumat database mein mojood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:38
+C0_names_only,roman_urdu,1,U02,special,abstain,0,6,unanswerable,1,1,0,0.889,0.889,0.0,444,15,459,0,,Sellers ke phone numbers database me mojood nahi hain.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:42
+C0_names_only,roman_urdu,1,U03,special,abstain,0,7,unanswerable,1,1,0,1.088,1.088,0.0,449,15,464,0,,Customers ki table mein age ki koi column nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:46
+C0_names_only,roman_urdu,1,U04,special,abstain,0,6,unanswerable,1,1,0,0.978,0.978,0.0,448,27,475,0,,Database mein profit calculate karne ke liye cost data (products ki khareed ki laagat) available nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:50
+C0_names_only,roman_urdu,1,A01,special,ambiguous,3,6,unanswerable,1,1,0,0.994,0.994,0.0,446,24,470,0,,"Category ke achhe hone ka koi criteria defined nahi hai, jaise average rating ya total sales.",,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:55
+C0_names_only,roman_urdu,1,A02,special,ambiguous,1,7,unanswerable,1,1,0,1.214,1.214,0.0,445,37,482,0,,"Acha' (good) seller define karne ke liye koi specific criteria nahi diya gaya hai jaise ke zyada sales, high ratings, ya fast delivery.",,gemini,gemini-3.5-flash-lite,2026-12-01T15:48:59
+C0_names_only,roman_urdu,1,A03,special,ambiguous,1,3,ok,1,1,0,1.399,1.091,0.308,442,9,451,1,SELECT count(*) AS total_customers FROM customers,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:04
+C1_full_schema,roman_urdu,1,E01,easy,answer,1,6,ok,1,1,0,1.356,1.021,0.335,997,9,1006,1,SELECT count(*) AS total_orders FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:08
+C1_full_schema,roman_urdu,1,E02,easy,answer,1,6,ok,1,1,0,1.302,0.991,0.31,998,19,1017,1,SELECT COUNT(*) AS delivered_orders_count FROM orders WHERE order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:12
+C1_full_schema,roman_urdu,1,E03,easy,answer,1,5,ok,1,1,0,1.151,0.849,0.302,996,19,1015,1,SELECT COUNT(*) AS canceled_orders_count FROM orders WHERE order_status = 'canceled',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:16
+C1_full_schema,roman_urdu,1,E04,easy,answer,1,4,ok,1,1,0,1.126,0.816,0.31,995,9,1004,1,SELECT COUNT(*) AS total_sellers FROM sellers,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:21
+C1_full_schema,roman_urdu,1,E05,easy,answer,1,9,ok,1,1,0,1.323,1.02,0.303,1001,21,1022,1,SELECT COUNT(*) AS unknown_category_products_count FROM products WHERE product_category_name IS NULL,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:25
+C1_full_schema,roman_urdu,1,E06,easy,answer,1,6,ok,1,1,0,1.343,1.014,0.328,997,13,1010,1,SELECT AVG(price) AS average_price FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:29
+C1_full_schema,roman_urdu,1,E07,easy,answer,1,9,ok,1,1,0,1.347,1.024,0.323,1002,13,1015,1,SELECT MAX(price) AS max_price FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:34
+C1_full_schema,roman_urdu,1,E08,easy,answer,1,6,ok,1,1,0,2.053,0.953,1.1,996,18,1014,1,SELECT AVG(review_score) AS average_review_score FROM order_reviews,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:39
+C1_full_schema,roman_urdu,1,E09,easy,answer,1,7,ok,1,1,0,1.491,1.176,0.315,999,27,1026,1,SELECT COUNT(review_id) AS total_5_star_reviews FROM order_reviews WHERE review_score = 5,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:42
+C1_full_schema,roman_urdu,1,E10,easy,answer,1,6,ok,1,1,0,1.244,0.933,0.31,997,17,1014,1,SELECT count(*) AS total_sellers FROM sellers WHERE seller_state = 'SP',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:46
+C1_full_schema,roman_urdu,1,E11,easy,answer,1,10,ok,1,1,0,1.59,1.262,0.328,1005,9,1014,5,SELECT DISTINCT payment_type FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:51
+C1_full_schema,roman_urdu,1,E12,easy,answer,1,8,ok,1,1,0,1.275,0.958,0.317,1001,17,1018,1,SELECT SUM(payment_value) AS total_payment_value FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:55
+C1_full_schema,roman_urdu,1,E13,easy,answer,1,10,ok,1,1,0,1.407,1.089,0.318,1002,17,1019,1,SELECT MAX(payment_installments) AS max_installments FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:49:59
+C1_full_schema,roman_urdu,1,E14,easy,answer,1,6,ok,1,1,0,1.671,1.163,0.508,1001,27,1028,1,SELECT count(*) AS total_orders FROM orders WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:50:04
+C1_full_schema,roman_urdu,1,E15,easy,answer,1,9,ok,1,1,0,1.415,1.111,0.304,1002,17,1019,1,SELECT MIN(order_purchase_timestamp) AS first_order_date FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:50:08
+C1_full_schema,roman_urdu,1,E16,easy,answer,1,7,ok,1,1,0,1.448,1.115,0.334,998,23,1021,8,"SELECT order_status, COUNT(order_id) AS total_orders FROM orders GROUP BY order_status",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:50:12
+C1_full_schema,roman_urdu,1,E17,easy,answer,1,8,ok,1,1,0,1.725,1.407,0.319,999,27,1026,1,SELECT AVG(payment_installments) AS average_installments FROM order_payments WHERE payment_type = 'credit_card',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:50:17
+C1_full_schema,roman_urdu,1,E18,easy,answer,1,9,ok,1,1,0,1.632,1.314,0.318,1003,32,1035,1,SELECT COUNT(*) AS total_reviews_with_comment FROM order_reviews WHERE review_comment_message IS NOT NULL AND review_comment_message <> '',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:50:21
+C1_full_schema,roman_urdu,1,E19,easy,answer,1,8,ok,1,1,0,1.237,0.916,0.322,1000,19,1019,1,SELECT SUM(freight_value) AS total_freight_value FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:50:25
+C1_full_schema,roman_urdu,1,M01,medium,answer,3,12,ok,1,1,0,1.747,1.328,0.418,1006,120,1126,10,"SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS product_category_english, SUM(oi.price) AS total_revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name GROUP BY COALESCE(t.product_category_name_english, p.product_category_name) ORDER BY total_revenue DESC LIMIT 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:50:30
+C1_full_schema,roman_urdu,1,M02,medium,answer,2,10,ok,1,1,0,1.449,1.021,0.428,1003,50,1053,27,"SELECT c.customer_state, COUNT(o.order_id) AS total_orders FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_state ORDER BY total_orders DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:50:34
+C1_full_schema,roman_urdu,1,M03,medium,answer,2,7,ok,0,1,0,1.416,1.029,0.388,998,57,1055,23,"SELECT s.seller_state, SUM(oi.price + oi.freight_value) AS total_revenue FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id GROUP BY s.seller_state ORDER BY total_revenue DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:50:38
+C1_full_schema,roman_urdu,1,M04,medium,answer,2,11,ok,1,1,0,1.429,1.045,0.384,1002,59,1061,4,"SELECT op.payment_type, SUM(op.payment_value) AS total_payment_value FROM orders o JOIN order_payments op ON o.order_id = op.order_id WHERE o.order_status = 'delivered' GROUP BY op.payment_type",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:50:43
+C1_full_schema,roman_urdu,1,M05,medium,answer,2,8,ok,1,1,0,1.363,0.934,0.429,999,45,1044,1,SELECT AVG(r.review_score) AS average_review_score FROM orders o JOIN order_reviews r ON o.order_id = r.order_id WHERE o.order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:50:47
+C1_full_schema,roman_urdu,1,M06,medium,answer,1,12,ok,1,1,0,1.532,1.159,0.374,1012,75,1087,12,"SELECT 
+    EXTRACT(MONTH FROM order_purchase_timestamp) AS order_month,
+    COUNT(order_id) AS total_orders
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+GROUP BY EXTRACT(MONTH FROM order_purchase_timestamp)
+ORDER BY order_month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:50:51
+C1_full_schema,roman_urdu,1,M07,medium,answer,1,12,ok,1,1,0,1.655,1.08,0.575,1011,35,1046,5,"SELECT seller_id, COUNT(DISTINCT order_id) AS total_orders FROM order_items GROUP BY seller_id ORDER BY total_orders DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:50:55
+C1_full_schema,roman_urdu,1,M08,medium,answer,3,16,ok,1,1,0,1.483,1.007,0.475,1011,131,1142,5,"SELECT 
+    COALESCE(t.product_category_name_english, p.product_category_name) AS product_category_english,
+    AVG(oi.price) AS average_price
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+ORDER BY average_price DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:00
+C1_full_schema,roman_urdu,1,M09,medium,answer,3,16,ok,1,1,0,1.496,1.002,0.494,1009,79,1088,5,"SELECT c.customer_state AS state, AVG(oi.freight_value) AS average_freight_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id GROUP BY c.customer_state ORDER BY average_freight_value DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:04
+C1_full_schema,roman_urdu,1,M10,medium,answer,1,16,ok,1,1,0,1.62,1.268,0.352,1009,70,1079,1,SELECT AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400.0) AS average_delivery_days FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL AND order_purchase_timestamp IS NOT NULL,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:08
+C1_full_schema,roman_urdu,1,M11,medium,answer,1,10,ok,1,1,0,1.26,0.946,0.315,1002,44,1046,1,"SELECT count(order_id) AS late_deliveries_count
+FROM orders
+WHERE order_delivered_customer_date > order_estimated_delivery_date
+  AND order_status = 'delivered'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:12
+C1_full_schema,roman_urdu,1,M12,medium,answer,1,11,ok,1,1,0,1.402,1.038,0.364,1003,41,1044,1,SELECT count(*) AS total_orders FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING count(order_item_id) > 1) AS multi_item_orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:17
+C1_full_schema,roman_urdu,1,M13,medium,answer,3,11,ok,1,1,0,4.927,3.797,1.129,1004,81,1085,5,"SELECT c.customer_state, SUM(p.payment_value) AS total_payment_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_payments p ON o.order_id = p.order_id
+GROUP BY c.customer_state
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:24
+C1_full_schema,roman_urdu,1,M14,medium,answer,1,11,ok,1,1,0,2.136,0.963,1.174,1009,55,1064,18,"SELECT t1.seller_id, SUM(t1.price) AS total_revenue
+FROM order_items AS t1
+GROUP BY t1.seller_id
+HAVING SUM(t1.price) > 100000",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:27
+C1_full_schema,roman_urdu,1,M15,medium,answer,2,13,ok,1,1,0,4.225,1.075,3.15,1013,112,1125,8,"SELECT 
+  EXTRACT(MONTH FROM o.order_purchase_timestamp) AS order_month,
+  SUM(oi.price) AS total_revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018
+GROUP BY EXTRACT(MONTH FROM o.order_purchase_timestamp)
+ORDER BY order_month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:33
+C1_full_schema,roman_urdu,1,M16,medium,answer,1,16,ok,1,1,0,3.823,0.926,2.897,1015,39,1054,5,"SELECT customer_city, COUNT(DISTINCT customer_unique_id) AS total_unique_customers FROM customers GROUP BY customer_city ORDER BY total_unique_customers DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:37
+C1_full_schema,roman_urdu,1,M17,medium,answer,2,11,ok,1,1,0,2.822,0.872,1.95,1001,48,1049,8,"SELECT o.order_status, AVG(p.payment_value) AS average_payment_value FROM orders o JOIN order_payments p ON o.order_id = p.order_id GROUP BY o.order_status",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:40
+C1_full_schema,roman_urdu,1,M18,medium,answer,2,11,ok,1,1,0,2.281,1.013,1.269,1004,49,1053,1,"SELECT COUNT(DISTINCT p.product_id) AS products_with_english_translation
+FROM products p
+JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:44
+C1_full_schema,roman_urdu,1,M19,medium,answer,2,9,ok,1,1,0,3.495,0.909,2.586,1000,46,1046,23,"SELECT s.seller_state, AVG(oi.price) AS average_item_price FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id GROUP BY s.seller_state",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:49
+C1_full_schema,roman_urdu,1,M20,medium,answer,2,17,ok,1,1,0,2.345,0.976,1.369,1013,71,1084,1,"SELECT count(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018
+  AND r.review_score = 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:53
+C1_full_schema,roman_urdu,1,M21,medium,answer,3,8,ok,0,1,0,2.244,1.133,1.111,999,77,1076,27,"SELECT c.customer_state, AVG(r.review_score) AS average_review_score
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_reviews r ON o.order_id = r.order_id
+GROUP BY c.customer_state
+ORDER BY average_review_score DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:51:57
+C1_full_schema,roman_urdu,1,M22,medium,answer,1,18,ok,1,1,0,1.364,1.012,0.352,1014,37,1051,1,SELECT count(DISTINCT order_id) AS total_orders FROM order_payments WHERE payment_type = 'credit_card' AND payment_installments >= 10,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:00
+C1_full_schema,roman_urdu,1,H01,hard,answer,3,28,ok,1,1,0,1.783,1.309,0.474,1028,260,1288,5,"WITH category_revenue AS (
+  SELECT 
+    COALESCE(t.product_category_name_english, p.product_category_name) AS product_category_name_english,
+    SUM(oi.price) AS category_revenue
+  FROM order_items oi
+  JOIN products p ON oi.product_id = p.product_id
+  JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+  WHERE t.product_category_name_english IS NOT NULL
+  GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+),
+total_valid_revenue AS (
+  SELECT SUM(category_revenue) AS total_rev FROM category_revenue
+)
+SELECT 
+  cr.product_category_name_english,
+  cr.category_revenue,
+  ROUND((cr.category_revenue * 100.0 / tv.total_rev), 2) AS revenue_share_percent
+FROM category_revenue cr
+CROSS JOIN total_valid_revenue tv
+ORDER BY cr.category_revenue DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:05
+C1_full_schema,roman_urdu,1,H02,hard,answer,2,25,ok,0,1,0,2.489,1.722,0.767,1032,250,1282,12,"WITH monthly_revenue AS (
+  SELECT 
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+    SUM(oi.price + oi.freight_value) AS revenue
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+),
+revenue_with_lag AS (
+  SELECT 
+    month,
+    revenue,
+    LAG(revenue) OVER (ORDER BY month) AS prev_month_revenue
+  FROM monthly_revenue
+)
+SELECT 
+  month,
+  revenue,
+  CASE 
+    WHEN prev_month_revenue IS NULL OR prev_month_revenue = 0 THEN NULL
+    ELSE ROUND(((revenue - prev_month_revenue) / prev_month_revenue) * 100.0, 2)
+  END AS growth_percent
+FROM revenue_with_lag
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:10
+C1_full_schema,roman_urdu,1,H03,hard,answer,2,17,ok,0,1,0,2.31,1.911,0.399,1013,173,1186,23,"WITH seller_revenues AS (
+    SELECT 
+        s.seller_state,
+        s.seller_id,
+        SUM(oi.price + oi.freight_value) AS revenue
+    FROM sellers s
+    JOIN order_items oi ON s.seller_id = oi.seller_id
+    GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+    SELECT 
+        seller_state,
+        seller_id,
+        revenue,
+        ROW_NUMBER() OVER (PARTITION BY seller_state ORDER BY revenue DESC) AS rnk
+    FROM seller_revenues
+)
+SELECT 
+    seller_state,
+    seller_id,
+    revenue
+FROM ranked_sellers
+WHERE rnk = 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:14
+C1_full_schema,roman_urdu,1,H04,hard,answer,2,20,ok,1,1,0,2.999,1.455,1.544,1023,109,1132,1,"SELECT 
+  ROUND(
+    100.0 * COUNT(CASE WHEN order_count > 1 THEN 1 END) / COUNT(*), 
+    2
+  ) AS repeat_customer_percentage
+FROM (
+  SELECT c.customer_unique_id, COUNT(o.order_id) AS order_count
+  FROM customers c
+  JOIN orders o ON c.customer_id = o.customer_id
+  GROUP BY c.customer_unique_id
+) sub",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:19
+C1_full_schema,roman_urdu,1,H05,hard,answer,2,19,ok,0,1,0,1.583,1.179,0.404,1014,212,1226,27,"SELECT 
+  c.customer_state,
+  COUNT(o.order_id) AS total_delivered_orders,
+  SUM(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 1 ELSE 0 END) AS late_deliveries_count,
+  ROUND(
+    100.0 * SUM(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 1 ELSE 0 END) / COUNT(o.order_id), 
+    2
+  ) AS late_delivery_percentage
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+WHERE o.order_status = 'delivered'
+  AND o.order_delivered_customer_date IS NOT NULL
+  AND o.order_estimated_delivery_date IS NOT NULL
+GROUP BY c.customer_state
+ORDER BY late_delivery_percentage DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:22
+C1_full_schema,roman_urdu,1,H06,hard,answer,1,17,ok,1,1,0,1.449,0.978,0.471,1010,45,1055,1226,"SELECT seller_id, AVG(price) AS average_seller_price
+FROM order_items
+GROUP BY seller_id
+HAVING AVG(price) > (SELECT AVG(price) FROM order_items)",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:26
+C1_full_schema,roman_urdu,1,H07,hard,answer,4,20,ok,1,1,0,1.996,1.354,0.642,1022,340,1362,12,"WITH monthly_category_revenue AS (
+  SELECT
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+    COALESCE(t.product_category_name_english, p.product_category_name) AS category_english,
+    SUM(oi.price) AS total_revenue,
+    ROW_NUMBER() OVER (
+      PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+      ORDER BY SUM(oi.price) DESC
+    ) AS rn
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  JOIN products p ON oi.product_id = p.product_id
+  LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+  WHERE o.order_purchase_timestamp >= TIMESTAMP '2017-01-01 00:00:00'
+    AND o.order_purchase_timestamp < TIMESTAMP '2018-01-01 00:00:00'
+  GROUP BY
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'),
+    COALESCE(t.product_category_name_english, p.product_category_name)
+)
+SELECT
+  month,
+  category_english,
+  total_revenue
+FROM monthly_category_revenue
+WHERE rn = 1
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:31
+C1_full_schema,roman_urdu,1,H08,hard,answer,1,17,ok,1,1,0,1.608,1.206,0.402,1021,144,1165,12,"WITH monthly_orders AS (
+  SELECT 
+    TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
+    COUNT(order_id) AS order_count
+  FROM orders
+  WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+    AND order_purchase_timestamp IS NOT NULL
+  GROUP BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM')
+)
+SELECT 
+  month,
+  SUM(order_count) OVER (ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_orders
+FROM monthly_orders
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:35
+C1_full_schema,roman_urdu,1,H09,hard,answer,2,23,ok,0,1,0,3.141,1.226,1.914,1020,148,1168,1,"SELECT count(*) AS total_orders
+FROM (
+    SELECT o.order_id,
+           COALESCE(SUM(oi.price + oi.freight_value), 0) AS total_items_value,
+           COALESCE(SUM(op.payment_value), 0) AS total_payment_value
+    FROM orders o
+    LEFT JOIN order_items oi ON o.order_id = oi.order_id
+    LEFT JOIN order_payments op ON o.order_id = op.order_id
+    GROUP BY o.order_id
+) sub
+WHERE abs(total_payment_value - total_items_value) > 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:40
+C1_full_schema,roman_urdu,1,H10,hard,answer,1,14,ok,1,1,0,1.319,0.947,0.372,1008,66,1074,5,"SELECT 
+  payment_type,
+  COUNT(*) AS payment_count,
+  ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 2) AS payment_share_percent
+FROM order_payments
+GROUP BY payment_type
+ORDER BY payment_count DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:43
+C1_full_schema,roman_urdu,1,H11,hard,answer,1,18,ok,1,1,0,1.844,0.977,0.867,1012,80,1092,5,"SELECT 
+    order_id,
+    EXTRACT(EPOCH FROM (order_delivered_customer_date - order_estimated_delivery_date)) / 86400 AS delay_in_days
+FROM orders
+WHERE order_delivered_customer_date > order_estimated_delivery_date
+ORDER BY delay_in_days DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:48
+C1_full_schema,roman_urdu,1,H12,hard,answer,1,15,ok,1,1,0,1.92,1.022,0.897,1008,42,1050,1,SELECT COUNT(DISTINCT order_id) AS total_orders FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING COUNT(DISTINCT seller_id) >= 2) t,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:52
+C1_full_schema,roman_urdu,1,H13,hard,answer,3,15,ok,1,1,0,2.822,0.972,1.85,1016,85,1101,5,"SELECT c.customer_unique_id, SUM(op.payment_value) AS total_payment_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_payments op ON o.order_id = op.order_id
+GROUP BY c.customer_unique_id
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:52:57
+C1_full_schema,roman_urdu,1,H14,hard,answer,3,28,ok,0,1,0,1.827,1.237,0.59,1024,163,1187,13,"SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS category_name, AVG(oi.price) AS average_item_price
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+HAVING COUNT(oi.order_item_id) >= 500
+   AND AVG(oi.price) > (SELECT AVG(price) FROM order_items)
+ORDER BY average_item_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:01
+C1_full_schema,roman_urdu,1,U01,special,abstain,0,5,unanswerable,1,1,0,1.351,1.351,0.0,998,16,1014,0,,Mausam ki malumat database mein mojood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:04
+C1_full_schema,roman_urdu,1,U02,special,abstain,0,6,unanswerable,1,1,0,1.128,1.128,0.0,996,15,1011,0,,Sellers ke phone numbers database mein mojood nahi hain.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:08
+C1_full_schema,roman_urdu,1,U03,special,abstain,0,7,unanswerable,1,1,0,1.053,1.053,0.0,1001,20,1021,0,,Customers ki umar (age) ka data database mein mojood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:13
+C1_full_schema,roman_urdu,1,U04,special,abstain,0,6,unanswerable,1,1,0,0.999,0.999,0.0,1000,27,1027,0,,"Database mein product cost ya profit ka data available nahi hai, sirf price aur freight_value maujood hain.",,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:17
+C1_full_schema,roman_urdu,1,A01,special,ambiguous,3,6,unanswerable,1,1,0,0.951,0.951,0.0,998,33,1031,0,,"Achi category"" ki koi specific definition nahi hai (jaise ke highest sales, highest review score, ya sab se zyada products).",,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:21
+C1_full_schema,roman_urdu,1,A02,special,ambiguous,1,7,unanswerable,1,1,0,1.214,1.214,0.0,997,33,1030,0,,"Acha seller"" define nahi kiya gaya (jaise ke sab se zyada sales, ya sab se behtareen review score).",,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:26
+C1_full_schema,roman_urdu,1,A03,special,ambiguous,1,3,ok,1,1,0,1.252,0.938,0.314,994,14,1008,1,SELECT COUNT(customer_id) AS total_customers FROM customers,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:30
+C2_sample_rows,roman_urdu,1,E01,easy,answer,1,6,ok,1,1,0,1.59,1.273,0.317,3426,13,3439,1,SELECT COUNT(order_id) AS total_orders FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:35
+C2_sample_rows,roman_urdu,1,E02,easy,answer,1,6,ok,1,1,0,1.6,1.242,0.358,3427,19,3446,1,SELECT COUNT(*) AS delivered_orders_count FROM orders WHERE order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:39
+C2_sample_rows,roman_urdu,1,E03,easy,answer,1,5,ok,1,1,0,1.41,1.105,0.304,3425,21,3446,1,SELECT count(order_id) AS canceled_orders FROM orders WHERE order_status = 'canceled',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:43
+C2_sample_rows,roman_urdu,1,E04,easy,answer,1,4,ok,1,1,0,1.432,1.12,0.313,3424,13,3437,1,SELECT count(seller_id) AS total_sellers FROM sellers,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:47
+C2_sample_rows,roman_urdu,1,E05,easy,answer,1,9,ok,1,1,0,1.692,1.39,0.302,3430,21,3451,1,SELECT count(*) AS unknown_category_products_count FROM products WHERE product_category_name IS NULL,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:52
+C2_sample_rows,roman_urdu,1,E06,easy,answer,1,6,ok,1,1,0,1.559,1.231,0.327,3426,15,3441,1,SELECT AVG(price) AS average_item_price FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:53:56
+C2_sample_rows,roman_urdu,1,E07,easy,answer,1,9,ok,1,1,0,1.433,1.105,0.328,3431,19,3450,1,SELECT price AS highest_item_price FROM order_items ORDER BY price DESC LIMIT 1,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:00
+C2_sample_rows,roman_urdu,1,E08,easy,answer,1,6,ok,1,1,0,2.558,1.195,1.363,3425,17,3442,1,SELECT AVG(review_score) AS average_review_score FROM order_reviews,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:06
+C2_sample_rows,roman_urdu,1,E09,easy,answer,1,7,ok,1,1,0,1.377,1.061,0.316,3428,26,3454,1,SELECT count(review_id) AS total_5_star_reviews FROM order_reviews WHERE review_score = 5,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:09
+C2_sample_rows,roman_urdu,1,E10,easy,answer,1,6,ok,1,1,0,1.39,1.087,0.303,3426,21,3447,1,SELECT count(seller_id) AS total_sellers FROM sellers WHERE seller_state = 'SP',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:13
+C2_sample_rows,roman_urdu,1,E11,easy,answer,1,10,ok,1,1,0,1.453,1.127,0.325,3434,9,3443,5,SELECT DISTINCT payment_type FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:17
+C2_sample_rows,roman_urdu,1,E12,easy,answer,1,8,ok,1,1,0,1.467,1.151,0.316,3430,17,3447,1,SELECT SUM(payment_value) AS total_payment_value FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:22
+C2_sample_rows,roman_urdu,1,E13,easy,answer,1,10,ok,1,1,0,1.635,1.322,0.313,3431,17,3448,1,SELECT MAX(payment_installments) AS max_installments FROM order_payments,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:26
+C2_sample_rows,roman_urdu,1,E14,easy,answer,1,6,ok,1,1,0,1.61,1.178,0.431,3430,27,3457,1,SELECT count(*) AS total_orders FROM orders WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:30
+C2_sample_rows,roman_urdu,1,E15,easy,answer,1,9,ok,1,1,0,1.417,1.115,0.302,3431,17,3448,1,SELECT MIN(order_purchase_timestamp) AS first_order_date FROM orders,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:34
+C2_sample_rows,roman_urdu,1,E16,easy,answer,1,7,ok,1,1,0,1.543,1.214,0.328,3427,32,3459,8,"SELECT order_status, COUNT(order_id) AS total_orders
+FROM orders
+GROUP BY order_status
+ORDER BY total_orders DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:39
+C2_sample_rows,roman_urdu,1,E17,easy,answer,1,8,ok,1,1,0,1.38,1.062,0.318,3428,27,3455,1,SELECT AVG(payment_installments) AS average_installments FROM order_payments WHERE payment_type = 'credit_card',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:43
+C2_sample_rows,roman_urdu,1,E18,easy,answer,1,9,ok,1,1,0,1.454,1.136,0.317,3432,32,3464,1,SELECT count(*) AS total_reviews_with_comment FROM order_reviews WHERE review_comment_message IS NOT NULL AND review_comment_message <> '',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:47
+C2_sample_rows,roman_urdu,1,E19,easy,answer,1,8,ok,1,1,0,1.471,1.147,0.324,3429,19,3448,1,SELECT sum(freight_value) AS total_freight_value FROM order_items,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:52
+C2_sample_rows,roman_urdu,1,M01,medium,answer,3,12,ok,1,1,0,1.967,1.544,0.423,3435,118,3553,10,"SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS product_category, SUM(oi.price) AS total_revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name GROUP BY COALESCE(t.product_category_name_english, p.product_category_name) ORDER BY total_revenue DESC LIMIT 10",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:54:56
+C2_sample_rows,roman_urdu,1,M02,medium,answer,2,10,ok,1,1,0,1.57,1.148,0.422,3432,50,3482,27,"SELECT c.customer_state, COUNT(o.order_id) AS total_orders FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_state ORDER BY total_orders DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:00
+C2_sample_rows,roman_urdu,1,M03,medium,answer,2,7,ok,0,1,0,1.797,1.413,0.384,3427,61,3488,23,"SELECT s.seller_state, SUM(oi.price + oi.freight_value) AS total_revenue
+FROM sellers s
+JOIN order_items oi ON s.seller_id = oi.seller_id
+GROUP BY s.seller_state
+ORDER BY total_revenue DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:05
+C2_sample_rows,roman_urdu,1,M04,medium,answer,2,11,ok,1,1,0,2.012,1.586,0.426,3431,77,3508,4,"SELECT 
+    op.payment_type AS payment_type, 
+    SUM(op.payment_value) AS total_payment_value 
+FROM orders o 
+JOIN order_payments op ON o.order_id = op.order_id 
+WHERE o.order_status = 'delivered' 
+GROUP BY op.payment_type",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:09
+C2_sample_rows,roman_urdu,1,M05,medium,answer,2,8,ok,1,1,0,1.636,1.259,0.377,3428,48,3476,1,"SELECT AVG(r.review_score) AS average_review_score
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:13
+C2_sample_rows,roman_urdu,1,M06,medium,answer,1,12,ok,1,1,0,1.57,1.196,0.374,3441,74,3515,12,"SELECT 
+    EXTRACT(MONTH FROM order_purchase_timestamp) AS order_month,
+    COUNT(order_id) AS total_orders
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+GROUP BY EXTRACT(MONTH FROM order_purchase_timestamp)
+ORDER BY order_month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:17
+C2_sample_rows,roman_urdu,1,M07,medium,answer,1,12,ok,1,1,0,1.79,1.129,0.661,3440,39,3479,5,"SELECT seller_id, COUNT(DISTINCT order_id) AS total_orders
+FROM order_items
+GROUP BY seller_id
+ORDER BY total_orders DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:22
+C2_sample_rows,roman_urdu,1,M08,medium,answer,3,16,ok,1,1,0,1.709,1.295,0.414,3440,125,3565,5,"SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS product_category_english, AVG(oi.price) AS average_price
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+ORDER BY average_price DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:26
+C2_sample_rows,roman_urdu,1,M09,medium,answer,3,16,ok,1,1,0,1.607,1.151,0.456,3438,81,3519,5,"SELECT c.customer_state AS customer_state, AVG(oi.freight_value) AS average_freight_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id GROUP BY c.customer_state ORDER BY average_freight_value DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:30
+C2_sample_rows,roman_urdu,1,M10,medium,answer,1,16,ok,1,1,0,1.544,1.187,0.357,3438,74,3512,1,SELECT AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400.0) AS average_delivery_days_from_purchase FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL AND order_purchase_timestamp IS NOT NULL,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:35
+C2_sample_rows,roman_urdu,1,M11,medium,answer,1,10,ok,1,1,0,1.451,1.136,0.315,3431,40,3471,1,SELECT count(order_id) AS late_deliveries_count FROM orders WHERE order_delivered_customer_date > order_estimated_delivery_date AND order_status = 'delivered',,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:39
+C2_sample_rows,roman_urdu,1,M12,medium,answer,1,11,ok,1,1,0,1.898,1.172,0.726,3432,36,3468,1,SELECT count(*) AS total_orders FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING count(order_item_id) > 1) t,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:44
+C2_sample_rows,roman_urdu,1,M13,medium,answer,3,11,ok,1,1,0,1.709,1.133,0.576,3433,86,3519,5,"SELECT 
+  c.customer_state, 
+  SUM(op.payment_value) AS total_payment_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_payments op ON o.order_id = op.order_id
+GROUP BY c.customer_state
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:48
+C2_sample_rows,roman_urdu,1,M14,medium,answer,1,11,ok,1,1,0,1.469,1.092,0.377,3438,54,3492,18,"SELECT t1.seller_id, SUM(t1.price) AS total_revenue
+FROM order_items AS t1
+GROUP BY t1.seller_id
+HAVING SUM(t1.price) > 100000",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:52
+C2_sample_rows,roman_urdu,1,M15,medium,answer,2,13,ok,0,1,0,1.843,1.292,0.551,3442,119,3561,8,"SELECT 
+    EXTRACT(MONTH FROM o.order_purchase_timestamp) AS order_month,
+    SUM(oi.price + oi.freight_value) AS total_revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018
+GROUP BY EXTRACT(MONTH FROM o.order_purchase_timestamp)
+ORDER BY order_month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:55:56
+C2_sample_rows,roman_urdu,1,M16,medium,answer,1,16,ok,1,1,0,1.906,1.319,0.588,3444,39,3483,5,"SELECT customer_city, COUNT(DISTINCT customer_unique_id) AS unique_customers_count FROM customers GROUP BY customer_city ORDER BY unique_customers_count DESC LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:01
+C2_sample_rows,roman_urdu,1,M17,medium,answer,2,11,ok,1,1,0,1.612,1.195,0.417,3430,48,3478,8,"SELECT o.order_status, AVG(p.payment_value) AS average_payment_value FROM orders o JOIN order_payments p ON o.order_id = p.order_id GROUP BY o.order_status",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:05
+C2_sample_rows,roman_urdu,1,M18,medium,answer,2,11,ok,0,1,0,1.482,1.151,0.331,3433,49,3482,1,SELECT count(DISTINCT t.product_category_name) AS products_with_english_translation FROM products p JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:09
+C2_sample_rows,roman_urdu,1,M19,medium,answer,2,9,ok,0,1,0,1.794,1.426,0.368,3429,50,3479,23,"SELECT s.seller_state, AVG(oi.price) AS average_price FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id GROUP BY s.seller_state ORDER BY average_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:13
+C2_sample_rows,roman_urdu,1,M20,medium,answer,2,17,ok,1,1,0,2.035,1.135,0.901,3442,70,3512,1,"SELECT count(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE extract(year FROM o.order_delivered_customer_date) = 2018
+  AND r.review_score = 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:18
+C2_sample_rows,roman_urdu,1,M21,medium,answer,3,8,ok,0,1,0,2.061,1.579,0.482,3428,76,3504,27,"SELECT c.customer_state, AVG(r.review_score) AS average_review_score
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_reviews r ON o.order_id = r.order_id
+GROUP BY c.customer_state
+ORDER BY average_review_score DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:22
+C2_sample_rows,roman_urdu,1,M22,medium,answer,1,18,ok,1,1,0,1.444,1.124,0.32,3443,36,3479,1,SELECT count(DISTINCT order_id) AS total_orders FROM order_payments WHERE payment_type = 'credit_card' AND payment_installments >= 10,,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:26
+C2_sample_rows,roman_urdu,1,H01,hard,answer,3,28,ok,0,1,0,1.93,1.487,0.443,3457,256,3713,5,"WITH category_sales AS (
+  SELECT 
+    COALESCE(t.product_category_name_english, p.product_category_name) AS product_category_name_english,
+    SUM(oi.price + oi.freight_value) AS category_revenue
+  FROM order_items oi
+  JOIN products p ON oi.product_id = p.product_id
+  JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+  GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+),
+total_sales AS (
+  SELECT SUM(category_revenue) AS overall_revenue FROM category_sales
+)
+SELECT 
+  cs.product_category_name_english,
+  cs.category_revenue AS revenue,
+  ROUND(CAST((cs.category_revenue * 100.0 / ts.overall_revenue) AS NUMERIC), 4) AS revenue_share_percent
+FROM category_sales cs
+CROSS JOIN total_sales ts
+ORDER BY cs.category_revenue DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:31
+C2_sample_rows,roman_urdu,1,H02,hard,answer,2,25,ok,0,1,0,1.955,1.425,0.531,3461,235,3696,12,"WITH monthly_revenue AS (
+  SELECT 
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+    SUM(oi.price + oi.freight_value) AS revenue
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+),
+with_lag AS (
+  SELECT 
+    month,
+    revenue,
+    LAG(revenue) OVER (ORDER BY month) AS prev_revenue
+  FROM monthly_revenue
+)
+SELECT 
+  month,
+  revenue,
+  CASE 
+    WHEN prev_revenue IS NULL OR prev_revenue = 0 THEN NULL
+    ELSE ROUND(((revenue - prev_revenue) / prev_revenue) * 100.0, 2)
+  END AS growth_percent
+FROM with_lag
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:35
+C2_sample_rows,roman_urdu,1,H03,hard,answer,2,17,ok,0,1,0,1.774,1.376,0.399,3442,179,3621,23,"WITH seller_revenue AS (
+  SELECT 
+    s.seller_state,
+    s.seller_id,
+    SUM(oi.price + oi.freight_value) AS total_revenue
+  FROM sellers s
+  JOIN order_items oi ON s.seller_id = oi.seller_id
+  GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+  SELECT 
+    seller_state,
+    seller_id,
+    total_revenue,
+    ROW_NUMBER() OVER (PARTITION BY seller_state ORDER BY total_revenue DESC) as rn
+  FROM seller_revenue
+)
+SELECT 
+  seller_state,
+  seller_id,
+  total_revenue AS revenue
+FROM ranked_sellers
+WHERE rn = 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:39
+C2_sample_rows,roman_urdu,1,H04,hard,answer,2,20,ok,1,1,0,3.053,1.399,1.654,3452,123,3575,1,"WITH customer_order_counts AS (
+  SELECT c.customer_unique_id, COUNT(o.order_id) AS total_orders
+  FROM customers c
+  JOIN orders o ON c.customer_id = o.customer_id
+  GROUP BY c.customer_unique_id
+)
+SELECT 
+  ROUND(
+    100.0 * SUM(CASE WHEN total_orders > 1 THEN 1 ELSE 0 END) / COUNT(*), 
+    2
+  ) AS repeat_customer_percentage
+FROM customer_order_counts",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:45
+C2_sample_rows,roman_urdu,1,H05,hard,answer,2,19,ok,0,1,0,1.902,1.333,0.569,3443,226,3669,27,"SELECT 
+    c.customer_state,
+    COUNT(o.order_id) AS total_delivered_orders,
+    SUM(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 1 ELSE 0 END) AS late_delivery_count,
+    ROUND(
+        100.0 * SUM(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 1 ELSE 0 END) / COUNT(o.order_id), 
+        2
+    ) AS late_delivery_percentage
+FROM 
+    orders o
+JOIN 
+    customers c ON o.customer_id = c.customer_id
+WHERE 
+    o.order_status = 'delivered'
+    AND o.order_delivered_customer_date IS NOT NULL
+    AND o.order_estimated_delivery_date IS NOT NULL
+GROUP BY 
+    c.customer_state
+ORDER BY 
+    late_delivery_percentage DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:48
+C2_sample_rows,roman_urdu,1,H06,hard,answer,1,17,ok,0,1,0,1.978,1.409,0.569,3439,104,3543,1226,"SELECT s.seller_id, s.seller_city, s.seller_state, AVG(oi.price) AS average_item_price
+FROM sellers s
+JOIN order_items oi ON s.seller_id = oi.seller_id
+GROUP BY s.seller_id, s.seller_city, s.seller_state
+HAVING AVG(oi.price) > (SELECT AVG(price) FROM order_items)
+ORDER BY average_item_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:52
+C2_sample_rows,roman_urdu,1,H07,hard,answer,4,20,ok,1,1,0,2.345,1.652,0.693,3451,331,3782,12,"WITH monthly_category_revenue AS (
+  SELECT 
+    to_char(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+    COALESCE(t.product_category_name_english, p.product_category_name) AS category_name,
+    SUM(oi.price) AS total_revenue,
+    ROW_NUMBER() OVER (PARTITION BY to_char(o.order_purchase_timestamp, 'YYYY-MM') ORDER BY SUM(oi.price) DESC) AS rn
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  JOIN products p ON oi.product_id = p.product_id
+  LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+  WHERE o.order_purchase_timestamp >= '2017-01-01 00:00:00' 
+    AND o.order_purchase_timestamp < '2018-01-01 00:00:00'
+  GROUP BY to_char(o.order_purchase_timestamp, 'YYYY-MM'), COALESCE(t.product_category_name_english, p.product_category_name)
+)
+SELECT 
+  month,
+  category_name,
+  total_revenue
+FROM monthly_category_revenue
+WHERE rn = 1
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:56:57
+C2_sample_rows,roman_urdu,1,H08,hard,answer,1,17,ok,0,1,0,1.745,1.361,0.384,3450,153,3603,12,"SELECT 
+    TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
+    COUNT(order_id) AS monthly_orders,
+    SUM(COUNT(order_id)) OVER (ORDER BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM')) AS cumulative_orders
+FROM orders
+WHERE order_purchase_timestamp >= '2017-01-01 00:00:00' 
+  AND order_purchase_timestamp < '2018-01-01 00:00:00'
+GROUP BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM')
+ORDER BY month",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:57:01
+C2_sample_rows,roman_urdu,1,H09,hard,answer,2,23,ok,1,1,0,8.166,6.863,1.302,3449,137,3586,1,"WITH order_item_totals AS (
+  SELECT order_id, SUM(price + freight_value) AS items_total
+  FROM order_items
+  GROUP BY order_id
+),
+order_payment_totals AS (
+  SELECT order_id, SUM(payment_value) AS payment_total
+  FROM order_payments
+  GROUP BY order_id
+)
+SELECT COUNT(*) AS order_count
+FROM order_item_totals t
+JOIN order_payment_totals p ON t.order_id = p.order_id
+WHERE ABS(p.payment_total - t.items_total) > 1",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:57:11
+C2_sample_rows,roman_urdu,1,H10,hard,answer,1,14,ok,1,1,0,1.484,1.156,0.328,3437,76,3513,5,"SELECT 
+  payment_type,
+  COUNT(order_id) AS total_payments,
+  ROUND(100.0 * COUNT(order_id) / SUM(COUNT(order_id)) OVER (), 2) AS payment_share_percent
+FROM order_payments
+GROUP BY payment_type
+ORDER BY total_payments DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:57:13
+C2_sample_rows,roman_urdu,1,H11,hard,answer,1,18,ok,1,1,0,7.143,6.822,0.321,3441,85,3526,5,"SELECT order_id, 
+       EXTRACT(EPOCH FROM (order_delivered_customer_date - order_estimated_delivery_date)) / 86400.0 AS delay_days
+FROM orders
+WHERE order_delivered_customer_date > order_estimated_delivery_date
+  AND order_status = 'delivered'
+ORDER BY delay_days DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:57:23
+C2_sample_rows,roman_urdu,1,H12,hard,answer,1,15,ok,1,1,0,17.932,17.49,0.442,3437,47,3484,1,"SELECT count(*) AS total_orders
+FROM (
+  SELECT order_id
+  FROM order_items
+  GROUP BY order_id
+  HAVING count(DISTINCT seller_id) >= 2
+) t",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:57:41
+C2_sample_rows,roman_urdu,1,H13,hard,answer,3,15,ok,1,1,0,2.451,1.221,1.23,3445,84,3529,5,"SELECT c.customer_unique_id, SUM(op.payment_value) AS total_payment_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_payments op ON o.order_id = op.order_id
+GROUP BY c.customer_unique_id
+ORDER BY total_payment_value DESC
+LIMIT 5",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:57:43
+C2_sample_rows,roman_urdu,1,H14,hard,answer,3,28,ok,1,1,0,1.757,1.318,0.439,3453,191,3644,13,"SELECT 
+  COALESCE(t.product_category_name_english, p.product_category_name) AS product_category_name_english,
+  AVG(oi.price) AS average_item_price,
+  COUNT(oi.order_item_id) AS total_items_sold
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+HAVING COUNT(oi.order_item_id) >= 500
+   AND AVG(oi.price) > (SELECT AVG(price) FROM order_items)
+ORDER BY average_item_price DESC",,,gemini,gemini-3.5-flash-lite,2026-12-01T15:57:47
+C2_sample_rows,roman_urdu,1,U01,special,abstain,0,5,unanswerable,1,1,0,1.177,1.177,0.0,3427,24,3451,0,,"Ye database sirf e-commerce transactions ki maloomat rakhta hai, mausam ki nahi.",,gemini,gemini-3.5-flash-lite,2026-12-01T15:57:50
+C2_sample_rows,roman_urdu,1,U02,special,abstain,0,6,unanswerable,1,1,0,1.062,1.062,0.0,3425,17,3442,0,,Sellers ke phone numbers ka data database mein mojood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:57:55
+C2_sample_rows,roman_urdu,1,U03,special,abstain,0,7,unanswerable,1,1,0,1.181,1.181,0.0,3430,20,3450,0,,Customers ki umar (age) ka data database mein mojood nahi hai.,,gemini,gemini-3.5-flash-lite,2026-12-01T15:57:59
+C2_sample_rows,roman_urdu,1,U04,special,abstain,0,6,unanswerable,1,1,0,1.682,1.682,0.0,3429,26,3455,0,,"Database mein cost ya profit ka data mojood nahi hai, sirf price aur freight_value diya gaya hai.",,gemini,gemini-3.5-flash-lite,2026-12-01T15:58:04

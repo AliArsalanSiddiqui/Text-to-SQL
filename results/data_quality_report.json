@@ -1,0 +1,81 @@
+{
+  "customers": {
+    "rows_raw": 99441,
+    "rows_loaded": 99441,
+    "nulls": {},
+    "unique_people": 96096
+  },
+  "sellers": {
+    "rows_raw": 3095,
+    "rows_loaded": 3095,
+    "nulls": {}
+  },
+  "geolocation": {
+    "rows_raw": 1000163,
+    "rows_loaded": 19015,
+    "nulls": {},
+    "duplicate_rows_collapsed": 981148
+  },
+  "products": {
+    "rows_raw": 32951,
+    "rows_loaded": 32951,
+    "nulls": {
+      "product_category_name": 610,
+      "product_name_length": 610,
+      "product_description_length": 610,
+      "product_photos_qty": 610,
+      "product_weight_g": 2,
+      "product_length_cm": 2,
+      "product_height_cm": 2,
+      "product_width_cm": 2
+    }
+  },
+  "product_category_name_translation": {
+    "rows_raw": 71,
+    "rows_loaded": 73,
+    "nulls": {},
+    "added_missing_categories": 2
+  },
+  "orders": {
+    "rows_raw": 99441,
+    "rows_loaded": 99441,
+    "nulls": {
+      "order_approved_at": 160,
+      "order_delivered_carrier_date": 1783,
+      "order_delivered_customer_date": 2965
+    },
+    "orphans_removed": 0,
+    "status_counts": {
+      "delivered": 96478,
+      "shipped": 1107,
+      "canceled": 625,
+      "unavailable": 609,
+      "invoiced": 314,
+      "processing": 301,
+      "created": 5,
+      "approved": 2
+    }
+  },
+  "order_items": {
+    "rows_raw": 112650,
+    "rows_loaded": 112650,
+    "nulls": {},
+    "orphans_removed": 0
+  },
+  "order_payments": {
+    "rows_raw": 103886,
+    "rows_loaded": 103886,
+    "nulls": {},
+    "orphans_removed": 0,
+    "zero_value_payments": 9
+  },
+  "order_reviews": {
+    "rows_raw": 99224,
+    "rows_loaded": 99224,
+    "nulls": {
+      "review_comment_title": 87658,
+      "review_comment_message": 58274
+    },
+    "duplicates_removed": 0
+  }
+}

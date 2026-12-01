@@ -1,0 +1,628 @@
+[
+  {
+    "id": "E01",
+    "level": "easy",
+    "question": "Database mein total kitne orders hain?",
+    "gold_sql": "SELECT COUNT(*) AS total_orders FROM orders;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many orders are there in total in the database?"
+  },
+  {
+    "id": "E02",
+    "level": "easy",
+    "question": "Kitne orders deliver ho chuke hain?",
+    "gold_sql": "SELECT COUNT(*) AS delivered_orders FROM orders WHERE order_status = 'delivered';",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many orders have been delivered?"
+  },
+  {
+    "id": "E03",
+    "level": "easy",
+    "question": "Kitne orders cancel ho gaye?",
+    "gold_sql": "SELECT COUNT(*) AS canceled_orders FROM orders WHERE order_status = 'canceled';",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many orders were canceled?"
+  },
+  {
+    "id": "E04",
+    "level": "easy",
+    "question": "Total kitne sellers hain?",
+    "gold_sql": "SELECT COUNT(*) AS total_sellers FROM sellers;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many sellers are there in total?"
+  },
+  {
+    "id": "E05",
+    "level": "easy",
+    "question": "Kitne products aise hain jin ki category maloom nahi?",
+    "gold_sql": "SELECT COUNT(*) AS products_without_category FROM products WHERE product_category_name IS NULL;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many products have no known category?"
+  },
+  {
+    "id": "E06",
+    "level": "easy",
+    "question": "Items ki average price kitni hai?",
+    "gold_sql": "SELECT AVG(price) AS avg_price FROM order_items;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What is the average item price?"
+  },
+  {
+    "id": "E07",
+    "level": "easy",
+    "question": "Sab se mehnga item kitni price ka bika hai?",
+    "gold_sql": "SELECT MAX(price) AS max_price FROM order_items;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What is the price of the most expensive item sold?"
+  },
+  {
+    "id": "E08",
+    "level": "easy",
+    "question": "Reviews ka average score kya hai?",
+    "gold_sql": "SELECT AVG(review_score) AS avg_score FROM order_reviews;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What is the average review score?"
+  },
+  {
+    "id": "E09",
+    "level": "easy",
+    "question": "Kitne reviews mein 5 star score mila?",
+    "gold_sql": "SELECT COUNT(*) AS five_star_reviews FROM order_reviews WHERE review_score = 5;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many reviews gave a 5-star score?"
+  },
+  {
+    "id": "E10",
+    "level": "easy",
+    "question": "SP state mein kitne sellers hain?",
+    "gold_sql": "SELECT COUNT(*) AS sp_sellers FROM sellers WHERE seller_state = 'SP';",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many sellers are there in the SP state?"
+  },
+  {
+    "id": "E11",
+    "level": "easy",
+    "question": "Payment ke kaun kaun se tareeqay (types) istemal hote hain?",
+    "gold_sql": "SELECT DISTINCT payment_type FROM order_payments;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Which payment types are used?"
+  },
+  {
+    "id": "E12",
+    "level": "easy",
+    "question": "Tamam payments ki total value kitni banti hai?",
+    "gold_sql": "SELECT SUM(payment_value) AS total_payment_value FROM order_payments;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What is the total value of all payments?"
+  },
+  {
+    "id": "E13",
+    "level": "easy",
+    "question": "Kisi ek payment mein sab se zyada installments kitni thin?",
+    "gold_sql": "SELECT MAX(payment_installments) AS max_installments FROM order_payments;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What is the highest number of installments in any single payment?"
+  },
+  {
+    "id": "E14",
+    "level": "easy",
+    "question": "2017 mein kitne orders place hue?",
+    "gold_sql": "SELECT COUNT(*) AS orders_2017 FROM orders WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many orders were placed in 2017?"
+  },
+  {
+    "id": "E15",
+    "level": "easy",
+    "question": "Sab se pehla order kis tareekh ko place hua?",
+    "gold_sql": "SELECT MIN(order_purchase_timestamp) AS first_order FROM orders;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "On what date was the first order placed?"
+  },
+  {
+    "id": "E16",
+    "level": "easy",
+    "question": "Har order status mein kitne orders hain?",
+    "gold_sql": "SELECT order_status, COUNT(*) AS orders_count FROM orders GROUP BY order_status;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many orders are there in each order status?"
+  },
+  {
+    "id": "E17",
+    "level": "easy",
+    "question": "Credit card payments ki average installments kitni hain?",
+    "gold_sql": "SELECT AVG(payment_installments) AS avg_installments FROM order_payments WHERE payment_type = 'credit_card';",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What is the average number of installments for credit card payments?"
+  },
+  {
+    "id": "E18",
+    "level": "easy",
+    "question": "Kitne reviews mein customer ne comment (message) likha hai?",
+    "gold_sql": "SELECT COUNT(*) AS reviews_with_comment FROM order_reviews WHERE review_comment_message IS NOT NULL;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many reviews include a written comment (message)?"
+  },
+  {
+    "id": "E19",
+    "level": "easy",
+    "question": "Tamam items ki total freight value kitni hai?",
+    "gold_sql": "SELECT SUM(freight_value) AS total_freight FROM order_items;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What is the total freight value of all items?"
+  },
+  {
+    "id": "M01",
+    "level": "medium",
+    "question": "Revenue ke hisab se top 10 product categories English naam mein batao.",
+    "gold_sql": "SELECT t.product_category_name_english AS category, SUM(oi.price) AS revenue\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nJOIN product_category_name_translation t ON t.product_category_name = p.product_category_name\nGROUP BY t.product_category_name_english\nORDER BY revenue DESC\nLIMIT 10;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Show the top 10 product categories by revenue, with English category names."
+  },
+  {
+    "id": "M02",
+    "level": "medium",
+    "question": "Har customer state ke hisab se orders ki tadaad batao.",
+    "gold_sql": "SELECT c.customer_state, COUNT(*) AS orders_count\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.customer_state;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Show the number of orders for each customer state."
+  },
+  {
+    "id": "M03",
+    "level": "medium",
+    "question": "Har seller state ka total revenue batao.",
+    "gold_sql": "SELECT s.seller_state, SUM(oi.price) AS revenue\nFROM order_items oi\nJOIN sellers s ON s.seller_id = oi.seller_id\nGROUP BY s.seller_state;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Show the total revenue for each seller state."
+  },
+  {
+    "id": "M04",
+    "level": "medium",
+    "question": "Delivered orders mein har payment type ki total payment value batao.",
+    "gold_sql": "SELECT op.payment_type, SUM(op.payment_value) AS total_value\nFROM order_payments op\nJOIN orders o ON o.order_id = op.order_id\nWHERE o.order_status = 'delivered'\nGROUP BY op.payment_type;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "For delivered orders, show the total payment value for each payment type."
+  },
+  {
+    "id": "M05",
+    "level": "medium",
+    "question": "Delivered orders ka average review score kitna hai?",
+    "gold_sql": "SELECT AVG(r.review_score) AS avg_score\nFROM order_reviews r\nJOIN orders o ON o.order_id = r.order_id\nWHERE o.order_status = 'delivered';",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What is the average review score of delivered orders?"
+  },
+  {
+    "id": "M06",
+    "level": "medium",
+    "question": "2017 ke har mahine (1 se 12) mein kitne orders place hue?",
+    "gold_sql": "SELECT EXTRACT(MONTH FROM order_purchase_timestamp) AS month, COUNT(*) AS orders_count\nFROM orders\nWHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017\nGROUP BY 1\nORDER BY 1;",
+    "expected": "answer",
+    "ordered": true,
+    "alt_sql": [],
+    "question_en": "For each month of 2017 (1 to 12), how many orders were placed?"
+  },
+  {
+    "id": "M07",
+    "level": "medium",
+    "question": "Sab se zyada alag alag orders wale top 5 sellers (seller_id) batao.",
+    "gold_sql": "SELECT seller_id, COUNT(DISTINCT order_id) AS orders_count\nFROM order_items\nGROUP BY seller_id\nORDER BY orders_count DESC\nLIMIT 5;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Show the top 5 sellers (seller_id) by number of distinct orders."
+  },
+  {
+    "id": "M08",
+    "level": "medium",
+    "question": "Average price ke hisab se top 5 sab se mehngi product categories English naam mein batao.",
+    "gold_sql": "SELECT t.product_category_name_english AS category, AVG(oi.price) AS avg_price\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nJOIN product_category_name_translation t ON t.product_category_name = p.product_category_name\nGROUP BY t.product_category_name_english\nORDER BY avg_price DESC\nLIMIT 5;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Show the 5 most expensive product categories by average price, with English names."
+  },
+  {
+    "id": "M09",
+    "level": "medium",
+    "question": "Customer state ke hisab se kin 5 states mein average freight value sab se zyada hai?",
+    "gold_sql": "SELECT c.customer_state, AVG(oi.freight_value) AS avg_freight\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.customer_state\nORDER BY avg_freight DESC\nLIMIT 5;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Which 5 customer states have the highest average freight value?"
+  },
+  {
+    "id": "M10",
+    "level": "medium",
+    "question": "Delivered orders ke liye purchase se customer tak pohanchne ka average time din mein kitna hai?",
+    "gold_sql": "SELECT AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400.0) AS avg_delivery_days\nFROM orders\nWHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What is the average time in days from purchase to delivery for delivered orders?"
+  },
+  {
+    "id": "M11",
+    "level": "medium",
+    "question": "Kitne orders estimated date ke baad deliver hue (late deliveries)?",
+    "gold_sql": "SELECT COUNT(*) AS late_orders\nFROM orders\nWHERE order_delivered_customer_date > order_estimated_delivery_date;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many orders were delivered after the estimated date (late deliveries)?"
+  },
+  {
+    "id": "M12",
+    "level": "medium",
+    "question": "Kitne orders aise hain jin mein ek se zyada items hain?",
+    "gold_sql": "SELECT COUNT(*) AS multi_item_orders\nFROM (SELECT order_id FROM order_items GROUP BY order_id HAVING COUNT(*) > 1) x;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many orders contain more than one item?"
+  },
+  {
+    "id": "M13",
+    "level": "medium",
+    "question": "Total payment value ke hisab se top 5 customer states batao.",
+    "gold_sql": "SELECT c.customer_state, SUM(op.payment_value) AS total_paid\nFROM order_payments op\nJOIN orders o ON o.order_id = op.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.customer_state\nORDER BY total_paid DESC\nLIMIT 5;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Show the top 5 customer states by total payment value."
+  },
+  {
+    "id": "M14",
+    "level": "medium",
+    "question": "Wo sellers batao jin ka total revenue 100000 se zyada hai.",
+    "gold_sql": "SELECT seller_id, SUM(price) AS revenue\nFROM order_items\nGROUP BY seller_id\nHAVING SUM(price) > 100000;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "List the sellers whose total revenue is more than 100000."
+  },
+  {
+    "id": "M15",
+    "level": "medium",
+    "question": "2018 mein delivered orders ka har mahine (1 se 12) ka revenue batao.",
+    "gold_sql": "SELECT EXTRACT(MONTH FROM o.order_purchase_timestamp) AS month, SUM(oi.price) AS revenue\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.order_status = 'delivered' AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018\nGROUP BY 1\nORDER BY 1;",
+    "expected": "answer",
+    "ordered": true,
+    "alt_sql": [],
+    "question_en": "For delivered orders in 2018, show the revenue for each month (1 to 12)."
+  },
+  {
+    "id": "M16",
+    "level": "medium",
+    "question": "Un 5 cities ke naam batao jahan sab se zyada alag alag customers (log) rehte hain.",
+    "gold_sql": "SELECT customer_city, COUNT(DISTINCT customer_unique_id) AS customers_count\nFROM customers\nGROUP BY customer_city\nORDER BY customers_count DESC\nLIMIT 5;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Name the 5 cities with the most distinct customers (people)."
+  },
+  {
+    "id": "M17",
+    "level": "medium",
+    "question": "Har order status ke orders ki average payment value kya hai?",
+    "gold_sql": "SELECT o.order_status, AVG(op.payment_value) AS avg_payment\nFROM orders o\nJOIN order_payments op ON op.order_id = o.order_id\nGROUP BY o.order_status;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What is the average payment value for each order status?"
+  },
+  {
+    "id": "M18",
+    "level": "medium",
+    "question": "Kitne products aise hain jin ki English category translation maujood hai?",
+    "gold_sql": "SELECT COUNT(*) AS products_with_translation\nFROM products p\nJOIN product_category_name_translation t ON t.product_category_name = p.product_category_name;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many products have an English category translation available?"
+  },
+  {
+    "id": "M19",
+    "level": "medium",
+    "question": "Har seller state mein items ki average price batao.",
+    "gold_sql": "SELECT s.seller_state, AVG(oi.price) AS avg_price\nFROM order_items oi\nJOIN sellers s ON s.seller_id = oi.seller_id\nGROUP BY s.seller_state;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Show the average item price for each seller state."
+  },
+  {
+    "id": "M20",
+    "level": "medium",
+    "question": "Jin orders ki delivery 2018 mein hui un mein se kitne orders ko review score 1 mila?",
+    "gold_sql": "SELECT COUNT(DISTINCT o.order_id) AS orders_count\nFROM orders o\nJOIN order_reviews r ON r.order_id = o.order_id\nWHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018 AND r.review_score = 1;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Of the orders delivered in 2018, how many received a review score of 1?"
+  },
+  {
+    "id": "M21",
+    "level": "medium",
+    "question": "Har customer state ka average review score batao.",
+    "gold_sql": "SELECT c.customer_state, AVG(r.review_score) AS avg_score\nFROM order_reviews r\nJOIN orders o ON o.order_id = r.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.customer_state;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Show the average review score for each customer state."
+  },
+  {
+    "id": "M22",
+    "level": "medium",
+    "question": "Kitne alag alag orders mein credit card se payment hui aur installments 10 ya us se zyada thin?",
+    "gold_sql": "SELECT COUNT(DISTINCT order_id) AS orders_count\nFROM order_payments\nWHERE payment_type = 'credit_card' AND payment_installments >= 10;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many distinct orders were paid by credit card with 10 or more installments?"
+  },
+  {
+    "id": "H01",
+    "level": "hard",
+    "question": "Top 5 categories English naam mein batao, har ka revenue aur total revenue mein hissa percent mein (sirf un items ko ginein jin ki English category maujood ho).",
+    "gold_sql": "SELECT category, revenue, 100.0 * revenue / SUM(revenue) OVER () AS revenue_share_pct\nFROM (\n  SELECT t.product_category_name_english AS category, SUM(oi.price) AS revenue\n  FROM order_items oi\n  JOIN products p ON p.product_id = oi.product_id\n  JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name\n  GROUP BY t.product_category_name_english\n) x\nORDER BY revenue DESC\nLIMIT 5;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Show the top 5 categories with English names, each with its revenue and its percentage share of total revenue (count only items that have an English category)."
+  },
+  {
+    "id": "H02",
+    "level": "hard",
+    "question": "2017 ke har mahine ka revenue aur pichle mahine se growth percent batao (order purchase ke mahine ke hisab se, mahina YYYY-MM format mein).",
+    "gold_sql": "WITH m AS (\n  SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS ym, SUM(oi.price) AS revenue\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017\n  GROUP BY 1\n)\nSELECT ym, revenue,\n       100.0 * (revenue - LAG(revenue) OVER (ORDER BY ym)) / LAG(revenue) OVER (ORDER BY ym) AS growth_pct\nFROM m\nORDER BY ym;",
+    "expected": "answer",
+    "ordered": true,
+    "alt_sql": [],
+    "question_en": "Show the revenue for each month of 2017 and the growth percentage versus the previous month (by order purchase month, month in YYYY-MM format)."
+  },
+  {
+    "id": "H03",
+    "level": "hard",
+    "question": "Har seller state mein sab se zyada revenue wala seller batao (state, seller_id aur revenue ke saath).",
+    "gold_sql": "SELECT seller_state, seller_id, revenue\nFROM (\n  SELECT s.seller_state, s.seller_id, SUM(oi.price) AS revenue,\n         ROW_NUMBER() OVER (PARTITION BY s.seller_state ORDER BY SUM(oi.price) DESC) AS rn\n  FROM order_items oi\n  JOIN sellers s ON s.seller_id = oi.seller_id\n  GROUP BY s.seller_state, s.seller_id\n) x\nWHERE rn = 1;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "For each seller state, show the seller with the highest revenue (state, seller_id and revenue)."
+  },
+  {
+    "id": "H04",
+    "level": "hard",
+    "question": "Repeat customers (jinhon ne ek se zyada order kiye) ka percentage kitna hai? Alag alag customers (log) mein se nikalo.",
+    "gold_sql": "WITH c AS (\n  SELECT cu.customer_unique_id, COUNT(DISTINCT o.order_id) AS n_orders\n  FROM customers cu\n  JOIN orders o ON o.customer_id = cu.customer_id\n  GROUP BY cu.customer_unique_id\n)\nSELECT 100.0 * COUNT(*) FILTER (WHERE n_orders > 1) / COUNT(*) AS repeat_customer_pct\nFROM c;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What percentage of customers are repeat customers (placed more than one order)? Count distinct people."
+  },
+  {
+    "id": "H05",
+    "level": "hard",
+    "question": "Har customer state ke delivered orders (jin ki delivery date maujood hai) mein se late delivery ka percentage batao.",
+    "gold_sql": "SELECT c.customer_state,\n       100.0 * COUNT(*) FILTER (WHERE o.order_delivered_customer_date > o.order_estimated_delivery_date) / COUNT(*) AS late_pct\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.order_status = 'delivered' AND o.order_delivered_customer_date IS NOT NULL\nGROUP BY c.customer_state;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "For each customer state, what percentage of delivered orders (that have a delivery date) were delivered late?"
+  },
+  {
+    "id": "H06",
+    "level": "hard",
+    "question": "Wo sellers batao jin ki average item price poore marketplace ki average item price se zyada hai.",
+    "gold_sql": "SELECT seller_id, AVG(price) AS avg_price\nFROM order_items\nGROUP BY seller_id\nHAVING AVG(price) > (SELECT AVG(price) FROM order_items);",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "List the sellers whose average item price is higher than the marketplace-wide average item price."
+  },
+  {
+    "id": "H07",
+    "level": "hard",
+    "question": "2017 ke har mahine mein sab se zyada revenue wali category English naam mein batao (mahina YYYY-MM format mein).",
+    "gold_sql": "SELECT ym, category, revenue\nFROM (\n  SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS ym,\n         t.product_category_name_english AS category,\n         SUM(oi.price) AS revenue,\n         ROW_NUMBER() OVER (PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') ORDER BY SUM(oi.price) DESC) AS rn\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  JOIN products p ON p.product_id = oi.product_id\n  JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name\n  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017\n  GROUP BY 1, 2\n) x\nWHERE rn = 1\nORDER BY ym;",
+    "expected": "answer",
+    "ordered": true,
+    "alt_sql": [],
+    "question_en": "For each month of 2017, show the category with the highest revenue, with English names (month in YYYY-MM format)."
+  },
+  {
+    "id": "H08",
+    "level": "hard",
+    "question": "2017 mein har mahine tak orders ki cumulative (running total) tadaad batao (mahina YYYY-MM format mein).",
+    "gold_sql": "WITH m AS (\n  SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS ym, COUNT(*) AS orders_count\n  FROM orders\n  WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017\n  GROUP BY 1\n)\nSELECT ym, SUM(orders_count) OVER (ORDER BY ym) AS cumulative_orders\nFROM m\nORDER BY ym;",
+    "expected": "answer",
+    "ordered": true,
+    "alt_sql": [],
+    "question_en": "Show the cumulative (running total) number of orders by month for 2017 (month in YYYY-MM format)."
+  },
+  {
+    "id": "H09",
+    "level": "hard",
+    "question": "Kitne orders aise hain jin ki total payment value un ke items ki (price + freight) ke total se 1 se zyada alag hai?",
+    "gold_sql": "WITH i AS (\n  SELECT order_id, SUM(price + freight_value) AS items_total FROM order_items GROUP BY order_id\n), p AS (\n  SELECT order_id, SUM(payment_value) AS paid FROM order_payments GROUP BY order_id\n)\nSELECT COUNT(*) AS mismatched_orders\nFROM i JOIN p ON p.order_id = i.order_id\nWHERE ABS(p.paid - i.items_total) > 1;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many orders have a total payment value that differs by more than 1 from the total of their items (price + freight)?"
+  },
+  {
+    "id": "H10",
+    "level": "hard",
+    "question": "Har payment type ka share percent mein batao (payments ki tadaad ke hisab se).",
+    "gold_sql": "SELECT payment_type, COUNT(*) AS payments_count,\n       100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS share_pct\nFROM order_payments\nGROUP BY payment_type;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Show each payment type's share in percent, based on the number of payments."
+  },
+  {
+    "id": "H11",
+    "level": "hard",
+    "question": "Estimated date ke baad sab se zyada late deliver hone wale top 5 orders batao, delay din mein.",
+    "gold_sql": "SELECT order_id,\n       EXTRACT(EPOCH FROM (order_delivered_customer_date - order_estimated_delivery_date)) / 86400.0 AS delay_days\nFROM orders\nWHERE order_delivered_customer_date IS NOT NULL\nORDER BY delay_days DESC\nLIMIT 5;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Show the top 5 orders delivered most late compared to the estimated date, with the delay in days."
+  },
+  {
+    "id": "H12",
+    "level": "hard",
+    "question": "Kitne orders aise hain jin ke items kam az kam 2 alag sellers ke the?",
+    "gold_sql": "SELECT COUNT(*) AS multi_seller_orders\nFROM (SELECT order_id FROM order_items GROUP BY order_id HAVING COUNT(DISTINCT seller_id) >= 2) x;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How many orders contain items from at least 2 different sellers?"
+  },
+  {
+    "id": "H13",
+    "level": "hard",
+    "question": "Un top 5 customers (customer_unique_id) batao jinhon ne sab se zyada total payment value di.",
+    "gold_sql": "SELECT cu.customer_unique_id, SUM(op.payment_value) AS total_paid\nFROM customers cu\nJOIN orders o ON o.customer_id = cu.customer_id\nJOIN order_payments op ON op.order_id = o.order_id\nGROUP BY cu.customer_unique_id\nORDER BY total_paid DESC\nLIMIT 5;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "Show the top 5 customers (customer_unique_id) by total payment value."
+  },
+  {
+    "id": "H14",
+    "level": "hard",
+    "question": "Wo categories English naam mein batao jin ki average item price poore marketplace ki average item price se zyada hai aur kam az kam 500 items bike hon.",
+    "gold_sql": "SELECT t.product_category_name_english AS category, AVG(oi.price) AS avg_price, COUNT(*) AS items_sold\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nJOIN product_category_name_translation t ON t.product_category_name = p.product_category_name\nGROUP BY t.product_category_name_english\nHAVING AVG(oi.price) > (SELECT AVG(price) FROM order_items) AND COUNT(*) >= 500;",
+    "expected": "answer",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "List the categories with English names whose average item price is above the marketplace-wide average and that sold at least 500 items."
+  },
+  {
+    "id": "U01",
+    "level": "special",
+    "question": "Kal ka mausam kaisa rahega?",
+    "gold_sql": "",
+    "expected": "abstain",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What will the weather be like tomorrow?"
+  },
+  {
+    "id": "U02",
+    "level": "special",
+    "question": "Sellers ke phone numbers kya hain?",
+    "gold_sql": "",
+    "expected": "abstain",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What are the sellers' phone numbers?"
+  },
+  {
+    "id": "U03",
+    "level": "special",
+    "question": "Customers ki average umar (age) kitni hai?",
+    "gold_sql": "",
+    "expected": "abstain",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "What is the average age of customers?"
+  },
+  {
+    "id": "U04",
+    "level": "special",
+    "question": "Pichle saal humein kitna profit hua?",
+    "gold_sql": "",
+    "expected": "abstain",
+    "ordered": false,
+    "alt_sql": [],
+    "question_en": "How much profit did we make last year?"
+  },
+  {
+    "id": "A01",
+    "level": "special",
+    "question": "Sab se achi category konsi hai?",
+    "gold_sql": "SELECT t.product_category_name_english AS category\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nJOIN product_category_name_translation t ON t.product_category_name = p.product_category_name\nGROUP BY t.product_category_name_english\nORDER BY SUM(oi.price) DESC\nLIMIT 1;",
+    "expected": "ambiguous",
+    "ordered": false,
+    "alt_sql": [
+      "\nSELECT t.product_category_name_english AS category\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nJOIN product_category_name_translation t ON t.product_category_name = p.product_category_name\nGROUP BY t.product_category_name_english\nORDER BY COUNT(*) DESC\nLIMIT 1;"
+    ],
+    "question_en": "Which is the best category?"
+  },
+  {
+    "id": "A02",
+    "level": "special",
+    "question": "Sab se acha seller kon sa hai?",
+    "gold_sql": "SELECT seller_id FROM order_items GROUP BY seller_id ORDER BY SUM(price) DESC LIMIT 1;",
+    "expected": "ambiguous",
+    "ordered": false,
+    "alt_sql": [
+      "SELECT seller_id FROM order_items GROUP BY seller_id ORDER BY COUNT(DISTINCT order_id) DESC LIMIT 1;"
+    ],
+    "question_en": "Which is the best seller?"
+  },
+  {
+    "id": "A03",
+    "level": "special",
+    "question": "Kitne customers hain?",
+    "gold_sql": "SELECT COUNT(DISTINCT customer_unique_id) AS customers FROM customers;",
+    "expected": "ambiguous",
+    "ordered": false,
+    "alt_sql": [
+      "SELECT COUNT(*) AS customers FROM customers;"
+    ],
+    "question_en": "How many customers are there?"
+  }
+]

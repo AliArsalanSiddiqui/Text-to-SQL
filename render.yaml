@@ -1,0 +1,26 @@
+# Render Blueprint (free web service). Secrets are set in the Render dashboard, never committed.
+services:
+  - type: web
+    name: text2sql-olist-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-backend.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DATABASE_URL_RO
+        sync: false
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: LLM_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: LLM_RPM
+        value: "10"
+      - key: APP_RATE_LIMIT_PER_MIN
+        value: "8"
+      - key: ALLOWED_ORIGINS
+        value: "*"
