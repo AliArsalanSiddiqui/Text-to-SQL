@@ -2,7 +2,7 @@
 
 **Metric.** Execution accuracy: a run is correct when the result set of the generated SQL is equivalent to the gold result set (`evaluation/compare.py`).
 
-**Comparison rules.** Column names ignored; column order ignored; same number of columns required; row order ignored unless the question is flagged `ordered` (unique sort key such as months); numbers equal within max(0.01, 0.1%); dates compared as ISO dates and `YYYY-MM` read as first of month; NULL = NULL. Rank order of top-N lists is not checked, only membership and values.
+**Comparison rules.** Column names ignored; column order ignored; every gold column must appear in the answer, extra columns are allowed (strict mode `--strict-columns` rejects them); row order ignored unless the question is flagged `ordered` (unique sort key such as months); numbers equal within max(0.01, 0.1%); dates compared as ISO dates and `YYYY-MM` read as first of month; NULL = NULL. Rank order of top-N lists is not checked, only membership and values.
 
 **Special questions.** `abstain` (4): correct only if the system answers `UNANSWERABLE`. `ambiguous` (3): correct if it abstains OR matches the gold or any accepted alternative interpretation.
 

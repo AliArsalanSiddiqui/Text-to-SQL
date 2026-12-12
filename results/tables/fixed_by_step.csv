@@ -1,0 +1,18 @@
+step,category,failing,fixed_next_step
+C0_names_only -> C1_full_schema,date_misinterpretation,4,4
+C0_names_only -> C1_full_schema,fanout_duplication,1,0
+C0_names_only -> C1_full_schema,hallucinated_column,1,1
+C0_names_only -> C1_full_schema,other_wrong_result,4,1
+C0_names_only -> C1_full_schema,wrong_aggregation,3,2
+C0_names_only -> C1_full_schema,wrong_join,3,1
+C1_full_schema -> C2_sample_rows,date_misinterpretation,2,1
+C1_full_schema -> C2_sample_rows,other_sql_error,1,1
+C1_full_schema -> C2_sample_rows,other_wrong_result,3,1
+C1_full_schema -> C2_sample_rows,wrong_aggregation,2,2
+C2_sample_rows -> C3_descriptions,date_misinterpretation,2,2
+C2_sample_rows -> C3_descriptions,other_sql_error,1,1
+C2_sample_rows -> C3_descriptions,other_wrong_result,3,3
+C2_sample_rows -> C3_descriptions,wrong_aggregation,3,3
+C3_descriptions -> C4_few_shot,date_misinterpretation,2,2
+C3_descriptions -> C4_few_shot,wrong_aggregation,2,2
+C4_few_shot -> C5_retry,date_misinterpretation,1,1

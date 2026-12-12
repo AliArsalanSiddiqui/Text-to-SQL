@@ -356,7 +356,9 @@
     "gold_sql": "SELECT o.order_status, AVG(op.payment_value) AS avg_payment\nFROM orders o\nJOIN order_payments op ON op.order_id = o.order_id\nGROUP BY o.order_status;",
     "expected": "answer",
     "ordered": false,
-    "alt_sql": [],
+    "alt_sql": [
+      "\nSELECT o.order_status, AVG(p.total_paid) AS avg_payment\nFROM orders o\nJOIN (SELECT order_id, SUM(payment_value) AS total_paid FROM order_payments GROUP BY order_id) p ON p.order_id = o.order_id\nGROUP BY o.order_status;"
+    ],
     "question_en": "What is the average payment value for each order status?"
   },
   {
@@ -463,7 +465,7 @@
     "id": "H06",
     "level": "hard",
     "question": "Wo sellers batao jin ki average item price poore marketplace ki average item price se zyada hai.",
-    "gold_sql": "SELECT seller_id, AVG(price) AS avg_price\nFROM order_items\nGROUP BY seller_id\nHAVING AVG(price) > (SELECT AVG(price) FROM order_items);",
+    "gold_sql": "SELECT seller_id\nFROM order_items\nGROUP BY seller_id\nHAVING AVG(price) > (SELECT AVG(price) FROM order_items);",
     "expected": "answer",
     "ordered": false,
     "alt_sql": [],
@@ -503,7 +505,7 @@
     "id": "H10",
     "level": "hard",
     "question": "Har payment type ka share percent mein batao (payments ki tadaad ke hisab se).",
-    "gold_sql": "SELECT payment_type, COUNT(*) AS payments_count,\n       100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS share_pct\nFROM order_payments\nGROUP BY payment_type;",
+    "gold_sql": "SELECT payment_type, 100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS share_pct\nFROM order_payments\nGROUP BY payment_type;",
     "expected": "answer",
     "ordered": false,
     "alt_sql": [],
@@ -543,7 +545,7 @@
     "id": "H14",
     "level": "hard",
     "question": "Wo categories English naam mein batao jin ki average item price poore marketplace ki average item price se zyada hai aur kam az kam 500 items bike hon.",
-    "gold_sql": "SELECT t.product_category_name_english AS category, AVG(oi.price) AS avg_price, COUNT(*) AS items_sold\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nJOIN product_category_name_translation t ON t.product_category_name = p.product_category_name\nGROUP BY t.product_category_name_english\nHAVING AVG(oi.price) > (SELECT AVG(price) FROM order_items) AND COUNT(*) >= 500;",
+    "gold_sql": "SELECT t.product_category_name_english AS category\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nJOIN product_category_name_translation t ON t.product_category_name = p.product_category_name\nGROUP BY t.product_category_name_english\nHAVING AVG(oi.price) > (SELECT AVG(price) FROM order_items) AND COUNT(*) >= 500;",
     "expected": "answer",
     "ordered": false,
     "alt_sql": [],

@@ -1,0 +1,759 @@
+config,run,qid,level,category,manual_category,question,status,message,sql,gold_sql
+C0_names_only,0,E15,easy,other_wrong_result,,Sab se pehla order kis tareekh ko place hua?,ok,,SELECT MIN(order_purchase_timestamp)::date AS first_order_date FROM orders,SELECT MIN(order_purchase_timestamp) AS first_order FROM orders;
+C0_names_only,0,M01,medium,wrong_aggregation,,Revenue ke hisab se top 10 product categories English naam mein batao.,ok,,"SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS category_name, SUM(oi.price + oi.freight_value) AS total_revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name GROUP BY COALESCE(t.product_category_name_english, p.product_category_name) ORDER BY total_revenue DESC LIMIT 10","SELECT t.product_category_name_english AS category, SUM(oi.price) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name GROUP BY t.product_category_name_english ORDER BY revenue DESC LIMIT 10;"
+C0_names_only,0,M03,medium,fanout_duplication,,Har seller state ka total revenue batao.,ok,,"SELECT s.seller_state, SUM(p.payment_value) AS total_revenue FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id JOIN order_payments p ON oi.order_id = p.order_id GROUP BY s.seller_state ORDER BY total_revenue DESC","SELECT s.seller_state, SUM(oi.price) AS revenue FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state;"
+C0_names_only,0,M10,medium,date_misinterpretation,,Delivered orders ke liye purchase se customer tak pohanchne ka average time din mein kitna hai?,ok,,"SELECT AVG(order_delivered_customer_date - order_purchase_timestamp) AS average_delivery_days
+FROM orders
+WHERE order_status = 'delivered'
+  AND order_delivered_customer_date IS NOT NULL
+  AND order_purchase_timestamp IS NOT NULL",SELECT AVG(EXTRACT(EPOCH FROM (order_delivered_customer_date - order_purchase_timestamp)) / 86400.0) AS avg_delivery_days FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL;
+C0_names_only,0,M14,medium,wrong_join,,Wo sellers batao jin ka total revenue 100000 se zyada hai.,ok,,"SELECT s.seller_id
+FROM sellers s
+JOIN order_items oi ON s.seller_id = oi.seller_id
+GROUP BY s.seller_id
+HAVING SUM(oi.price + oi.freight_value) > 100000","SELECT seller_id, SUM(price) AS revenue FROM order_items GROUP BY seller_id HAVING SUM(price) > 100000;"
+C0_names_only,0,M15,medium,date_misinterpretation,,2018 mein delivered orders ka har mahine (1 se 12) ka revenue batao.,ok,,"SELECT 
+    EXTRACT(MONTH FROM o.order_approved_at)::INTEGER AS month_number,
+    SUM(oi.price + oi.freight_value) AS total_revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_approved_at) = 2018
+GROUP BY EXTRACT(MONTH FROM o.order_approved_at)
+ORDER BY month_number","SELECT EXTRACT(MONTH FROM o.order_purchase_timestamp) AS month, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.order_status = 'delivered' AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018 GROUP BY 1 ORDER BY 1;"
+C0_names_only,0,M20,medium,hallucinated_column,,Jin orders ki delivery 2018 mein hui un mein se kitne orders ko review score 1 mila?,error,column o.order_delivered_customer_timestamp does not exist,"SELECT COUNT(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_delivered_customer_timestamp) = 2018
+  AND r.review_score = 1",SELECT COUNT(DISTINCT o.order_id) AS orders_count FROM orders o JOIN order_reviews r ON r.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018 AND r.review_score = 1;
+C0_names_only,0,H01,hard,wrong_aggregation,,"Top 5 categories English naam mein batao, har ka revenue aur total revenue mein hissa percent mein (sirf un items ko ginein jin ki English category maujood ho).",ok,,"SELECT 
+    COALESCE(t.product_category_name_english, p.product_category_name) AS category_name,
+    SUM(oi.price + oi.freight_value) AS revenue,
+    (SUM(oi.price + oi.freight_value) * 100.0) / (
+        SELECT SUM(oi2.price + oi2.freight_value) 
+        FROM order_items oi2 
+        JOIN products p2 ON oi2.product_id = p2.product_id 
+        JOIN product_category_name_translation t2 ON p2.product_category_name = t2.product_category_name
+    ) AS percentage_share
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY t.product_category_name_english, p.product_category_name
+ORDER BY revenue DESC
+LIMIT 5","SELECT category, revenue, 100.0 * revenue / SUM(revenue) OVER () AS revenue_share_pct FROM ( SELECT t.product_category_name_english AS category, SUM(oi.price) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name GROUP BY t.product_category_name_english ) x ORDER BY revenue DESC LIMIT 5;"
+C0_names_only,0,H02,hard,wrong_join,,"2017 ke har mahine ka revenue aur pichle mahine se growth percent batao (order purchase ke mahine ke hisab se, mahina YYYY-MM format mein).",ok,,"WITH monthly_revenue AS (
+    SELECT 
+        TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+        SUM(p.payment_value) AS revenue
+    FROM orders o
+    JOIN order_payments p ON o.order_id = p.order_id
+    WHERE o.order_purchase_timestamp >= '2017-01-01' 
+      AND o.order_purchase_timestamp < '2018-01-01'
+    GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+),
+revenue_with_lag AS (
+    SELECT 
+        month,
+        revenue,
+        LAG(revenue) OVER (ORDER BY month) AS prev_revenue
+    FROM monthly_revenue
+)
+SELECT 
+    month,
+    revenue,
+    ROUND(
+        CASE 
+            WHEN prev_revenue IS NULL OR prev_revenue = 0 THEN NULL
+            ELSE ((revenue - prev_revenue) / prev_revenue) * 100
+        END, 2
+    ) AS growth_percentage
+FROM revenue_with_lag
+ORDER BY month","WITH m AS ( SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS ym, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 GROUP BY 1 ) SELECT ym, revenue, 100.0 * (revenue - LAG(revenue) OVER (ORDER BY ym)) / LAG(revenue) OVER (ORDER BY ym) AS growth_pct FROM m ORDER BY ym;"
+C0_names_only,0,H03,hard,other_wrong_result,,"Har seller state mein sab se zyada revenue wala seller batao (state, seller_id aur revenue ke saath).",ok,,"WITH seller_revenue AS (
+    SELECT 
+        s.seller_state AS state,
+        s.seller_id,
+        SUM(oi.price + oi.freight_value) AS revenue
+    FROM sellers s
+    JOIN order_items oi ON s.seller_id = oi.seller_id
+    GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+    SELECT 
+        state,
+        seller_id,
+        revenue,
+        ROW_NUMBER() OVER (PARTITION BY state ORDER BY revenue DESC) AS rn
+    FROM seller_revenue
+)
+SELECT 
+    state,
+    seller_id,
+    revenue
+FROM ranked_sellers
+WHERE rn = 1","SELECT seller_state, seller_id, revenue FROM ( SELECT s.seller_state, s.seller_id, SUM(oi.price) AS revenue, ROW_NUMBER() OVER (PARTITION BY s.seller_state ORDER BY SUM(oi.price) DESC) AS rn FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state, s.seller_id ) x WHERE rn = 1;"
+C0_names_only,0,H07,hard,date_misinterpretation,,2017 ke har mahine mein sab se zyada revenue wali category English naam mein batao (mahina YYYY-MM format mein).,ok,,"WITH monthly_category_revenue AS (
+    SELECT 
+        TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+        COALESCE(t.product_category_name_english, p.product_category_name) AS category_name,
+        SUM(oi.price + oi.freight_value) AS total_revenue
+    FROM orders o
+    JOIN order_items oi ON o.order_id = oi.order_id
+    JOIN products p ON oi.product_id = p.product_id
+    LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+    WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+      AND o.order_status NOT IN ('canceled', 'unavailable')
+    GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'), COALESCE(t.product_category_name_english, p.product_category_name)
+),
+ranked_categories AS (
+    SELECT 
+        month,
+        category_name,
+        total_revenue,
+        ROW_NUMBER() OVER (PARTITION BY month ORDER BY total_revenue DESC) AS rnk
+    FROM monthly_category_revenue
+)
+SELECT 
+    month,
+    category_name,
+    total_revenue
+FROM ranked_categories
+WHERE rnk = 1
+ORDER BY month","SELECT ym, category, revenue FROM ( SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS ym, t.product_category_name_english AS category, SUM(oi.price) AS revenue, ROW_NUMBER() OVER (PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') ORDER BY SUM(oi.price) DESC) AS rn FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 GROUP BY 1, 2 ) x WHERE rn = 1 ORDER BY ym;"
+C1_full_schema,0,H03,hard,other_wrong_result,,"Har seller state mein sab se zyada revenue wala seller batao (state, seller_id aur revenue ke saath).",ok,,"WITH seller_revenue AS (
+  SELECT 
+    s.seller_state AS state,
+    s.seller_id,
+    SUM(oi.price + oi.freight_value) AS revenue
+  FROM sellers s
+  JOIN order_items oi ON s.seller_id = oi.seller_id
+  GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+  SELECT 
+    state,
+    seller_id,
+    revenue,
+    ROW_NUMBER() OVER (PARTITION BY state ORDER BY revenue DESC) AS rnk
+  FROM seller_revenue
+)
+SELECT 
+  state,
+  seller_id,
+  revenue
+FROM ranked_sellers
+WHERE rnk = 1
+ORDER BY state","SELECT seller_state, seller_id, revenue FROM ( SELECT s.seller_state, s.seller_id, SUM(oi.price) AS revenue, ROW_NUMBER() OVER (PARTITION BY s.seller_state ORDER BY SUM(oi.price) DESC) AS rn FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state, s.seller_id ) x WHERE rn = 1;"
+C1_full_schema,0,H09,hard,other_sql_error,,Kitne orders aise hain jin ki total payment value un ke items ki (price + freight) ke total se 1 se zyada alag hai?,error,"missing FROM-clause entry for table ""o""","SELECT COUNT(DISTINCT o.order_id) AS order_count
+FROM (
+  SELECT order_id, SUM(price + freight_value) AS total_items_value
+  FROM order_items
+  GROUP BY order_id
+) oi
+JOIN (
+  SELECT order_id, SUM(payment_value) AS total_payment_value
+  FROM order_payments
+  GROUP BY order_id
+) op ON oi.order_id = op.order_id
+WHERE ABS(op.total_payment_value - oi.total_items_value) > 1","WITH i AS ( SELECT order_id, SUM(price + freight_value) AS items_total FROM order_items GROUP BY order_id ), p AS ( SELECT order_id, SUM(payment_value) AS paid FROM order_payments GROUP BY order_id ) SELECT COUNT(*) AS mismatched_orders FROM i JOIN p ON p.order_id = i.order_id WHERE ABS(p.paid - i.items_total) > 1;"
+C2_sample_rows,0,M03,medium,other_wrong_result,,Har seller state ka total revenue batao.,ok,,"SELECT 
+  s.seller_state, 
+  SUM(oi.price + oi.freight_value) AS total_revenue
+FROM sellers s
+JOIN order_items oi ON s.seller_id = oi.seller_id
+GROUP BY s.seller_state
+ORDER BY total_revenue DESC","SELECT s.seller_state, SUM(oi.price) AS revenue FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state;"
+C2_sample_rows,0,M14,medium,wrong_aggregation,,Wo sellers batao jin ka total revenue 100000 se zyada hai.,ok,,SELECT t1.seller_id FROM order_items AS t1 GROUP BY t1.seller_id HAVING SUM(t1.price) > 100000,"SELECT seller_id, SUM(price) AS revenue FROM order_items GROUP BY seller_id HAVING SUM(price) > 100000;"
+C2_sample_rows,0,H03,hard,other_wrong_result,,"Har seller state mein sab se zyada revenue wala seller batao (state, seller_id aur revenue ke saath).",ok,,"WITH seller_revenue AS (
+  SELECT 
+    s.seller_state,
+    s.seller_id,
+    SUM(oi.price + oi.freight_value) AS revenue
+  FROM sellers s
+  JOIN order_items oi ON s.seller_id = oi.seller_id
+  GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+  SELECT 
+    seller_state,
+    seller_id,
+    revenue,
+    ROW_NUMBER() OVER (PARTITION BY seller_state ORDER BY revenue DESC) as rn
+  FROM seller_revenue
+)
+SELECT 
+  seller_state,
+  seller_id,
+  revenue
+FROM ranked_sellers
+WHERE rn = 1","SELECT seller_state, seller_id, revenue FROM ( SELECT s.seller_state, s.seller_id, SUM(oi.price) AS revenue, ROW_NUMBER() OVER (PARTITION BY s.seller_state ORDER BY SUM(oi.price) DESC) AS rn FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state, s.seller_id ) x WHERE rn = 1;"
+C2_sample_rows,0,H07,hard,date_misinterpretation,,2017 ke har mahine mein sab se zyada revenue wali category English naam mein batao (mahina YYYY-MM format mein).,ok,,"WITH monthly_category_revenue AS (
+  SELECT 
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+    COALESCE(t.product_category_name_english, p.product_category_name) AS product_category_name_english,
+    SUM(oi.price) AS total_revenue,
+    ROW_NUMBER() OVER (
+      PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') 
+      ORDER BY SUM(oi.price) DESC
+    ) AS rnk
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  JOIN products p ON oi.product_id = p.product_id
+  LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+    AND o.order_status != 'canceled'
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'), COALESCE(t.product_category_name_english, p.product_category_name)
+)
+SELECT 
+  month,
+  product_category_name_english,
+  total_revenue
+FROM monthly_category_revenue
+WHERE rnk = 1
+ORDER BY month","SELECT ym, category, revenue FROM ( SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS ym, t.product_category_name_english AS category, SUM(oi.price) AS revenue, ROW_NUMBER() OVER (PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') ORDER BY SUM(oi.price) DESC) AS rn FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 GROUP BY 1, 2 ) x WHERE rn = 1 ORDER BY ym;"
+C2_sample_rows,0,H09,hard,other_sql_error,,Kitne orders aise hain jin ki total payment value un ke items ki (price + freight) ke total se 1 se zyada alag hai?,error,"missing FROM-clause entry for table ""o""","SELECT COUNT(DISTINCT o.order_id) AS order_count
+FROM (
+  SELECT order_id, SUM(price + freight_value) AS item_total
+  FROM order_items
+  GROUP BY order_id
+) oi
+JOIN (
+  SELECT order_id, SUM(payment_value) AS payment_total
+  FROM order_payments
+  GROUP BY order_id
+) op ON oi.order_id = op.order_id
+WHERE ABS(op.payment_total - oi.item_total) > 1","WITH i AS ( SELECT order_id, SUM(price + freight_value) AS items_total FROM order_items GROUP BY order_id ), p AS ( SELECT order_id, SUM(payment_value) AS paid FROM order_payments GROUP BY order_id ) SELECT COUNT(*) AS mismatched_orders FROM i JOIN p ON p.order_id = i.order_id WHERE ABS(p.paid - i.items_total) > 1;"
+C2_sample_rows,0,H12,hard,wrong_aggregation,,Kitne orders aise hain jin ke items kam az kam 2 alag sellers ke the?,ok,,"SELECT count(DISTINCT order_id) AS total_orders
+FROM order_items
+GROUP BY order_id
+HAVING count(DISTINCT seller_id) >= 2",SELECT COUNT(*) AS multi_seller_orders FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING COUNT(DISTINCT seller_id) >= 2) x;
+C3_descriptions,0,M06,medium,date_misinterpretation,,2017 ke har mahine (1 se 12) mein kitne orders place hue?,ok,,"SELECT 
+    TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS order_month,
+    COUNT(order_id) AS total_orders
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+GROUP BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM')
+ORDER BY order_month ASC","SELECT EXTRACT(MONTH FROM order_purchase_timestamp) AS month, COUNT(*) AS orders_count FROM orders WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017 GROUP BY 1 ORDER BY 1;"
+C3_descriptions,0,M20,medium,date_misinterpretation,,Jin orders ki delivery 2018 mein hui un mein se kitne orders ko review score 1 mila?,ok,,"SELECT COUNT(DISTINCT o.order_id) AS orders_count
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018
+  AND r.review_score = 1",SELECT COUNT(DISTINCT o.order_id) AS orders_count FROM orders o JOIN order_reviews r ON r.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018 AND r.review_score = 1;
+C0_names_only,1,M01,medium,other_wrong_result,,Revenue ke hisab se top 10 product categories English naam mein batao.,ok,,"SELECT 
+    COALESCE(t.product_category_name_english, p.product_category_name) AS category_name,
+    SUM(oi.price + oi.freight_value) AS total_revenue
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+ORDER BY total_revenue DESC
+LIMIT 10","SELECT t.product_category_name_english AS category, SUM(oi.price) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name GROUP BY t.product_category_name_english ORDER BY revenue DESC LIMIT 10;"
+C0_names_only,1,M03,medium,other_wrong_result,,Har seller state ka total revenue batao.,ok,,"SELECT 
+    s.seller_state, 
+    SUM(oi.price + oi.freight_value) AS total_revenue
+FROM sellers s
+JOIN order_items oi ON s.seller_id = oi.seller_id
+GROUP BY s.seller_state
+ORDER BY total_revenue DESC","SELECT s.seller_state, SUM(oi.price) AS revenue FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state;"
+C0_names_only,1,M12,medium,wrong_aggregation,,Kitne orders aise hain jin mein ek se zyada items hain?,ok,,SELECT count(distinct order_id) AS total_orders FROM order_items GROUP BY order_id HAVING count(*) > 1,SELECT COUNT(*) AS multi_item_orders FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING COUNT(*) > 1) x;
+C0_names_only,1,M14,medium,wrong_join,,Wo sellers batao jin ka total revenue 100000 se zyada hai.,ok,,"SELECT s.seller_id
+FROM sellers s
+JOIN order_items oi ON s.seller_id = oi.seller_id
+GROUP BY s.seller_id
+HAVING SUM(oi.price + oi.freight_value) > 100000","SELECT seller_id, SUM(price) AS revenue FROM order_items GROUP BY seller_id HAVING SUM(price) > 100000;"
+C0_names_only,1,M15,medium,date_misinterpretation,,2018 mein delivered orders ka har mahine (1 se 12) ka revenue batao.,ok,,"SELECT 
+    EXTRACT(MONTH FROM o.order_approved_at) AS month,
+    SUM(oi.price + oi.freight_value) AS revenue
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+WHERE 
+    o.order_status = 'delivered'
+    AND EXTRACT(YEAR FROM o.order_approved_at) = 2018
+GROUP BY 
+    EXTRACT(MONTH FROM o.order_approved_at)
+ORDER BY 
+    month","SELECT EXTRACT(MONTH FROM o.order_purchase_timestamp) AS month, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.order_status = 'delivered' AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018 GROUP BY 1 ORDER BY 1;"
+C0_names_only,1,M20,medium,hallucinated_column,,Jin orders ki delivery 2018 mein hui un mein se kitne orders ko review score 1 mila?,error,column o.order_delivered_customer_timestamp does not exist,"SELECT count(DISTINCT o.order_id) AS low_score_delivered_orders_2018
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_delivered_customer_timestamp) = 2018
+  AND r.review_score = 1",SELECT COUNT(DISTINCT o.order_id) AS orders_count FROM orders o JOIN order_reviews r ON r.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018 AND r.review_score = 1;
+C0_names_only,1,H01,hard,wrong_aggregation,,"Top 5 categories English naam mein batao, har ka revenue aur total revenue mein hissa percent mein (sirf un items ko ginein jin ki English category maujood ho).",ok,,"SELECT 
+    COALESCE(t.product_category_name_english, p.product_category_name) AS category_name,
+    SUM(oi.price + oi.freight_value) AS revenue,
+    (SUM(oi.price +oi.freight_value) * 100.0) / SUM(SUM(oi.price + oi.freight_value)) OVER () AS percentage_share
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY t.product_category_name_english, p.product_category_name
+ORDER BY revenue DESC
+LIMIT 5","SELECT category, revenue, 100.0 * revenue / SUM(revenue) OVER () AS revenue_share_pct FROM ( SELECT t.product_category_name_english AS category, SUM(oi.price) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name GROUP BY t.product_category_name_english ) x ORDER BY revenue DESC LIMIT 5;"
+C0_names_only,1,H02,hard,wrong_join,,"2017 ke har mahine ka revenue aur pichle mahine se growth percent batao (order purchase ke mahine ke hisab se, mahina YYYY-MM format mein).",ok,,"WITH monthly_revenue AS (
+    SELECT 
+        TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS order_month,
+        SUM(p.payment_value) AS revenue
+    FROM 
+        orders o
+    JOIN 
+        order_payments p ON o.order_id = p.order_id
+    WHERE 
+        EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+    GROUP BY 
+        TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+),
+revenue_with_lag AS (
+    SELECT 
+        order_month,
+        revenue,
+        LAG(revenue) OVER (ORDER BY order_month) AS prev_month_revenue
+    FROM 
+        monthly_revenue
+)
+SELECT 
+    order_month,
+    revenue,
+    CASE 
+        WHEN prev_month_revenue IS NULL OR prev_month_revenue = 0 THEN NULL
+        ELSE ROUND(((revenue - prev_month_revenue) / prev_month_revenue) * 100, 2)
+    END AS growth_percentage
+FROM 
+    revenue_with_lag
+ORDER BY 
+    order_month","WITH m AS ( SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS ym, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 GROUP BY 1 ) SELECT ym, revenue, 100.0 * (revenue - LAG(revenue) OVER (ORDER BY ym)) / LAG(revenue) OVER (ORDER BY ym) AS growth_pct FROM m ORDER BY ym;"
+C0_names_only,1,H03,hard,other_wrong_result,,"Har seller state mein sab se zyada revenue wala seller batao (state, seller_id aur revenue ke saath).",ok,,"WITH seller_revenues AS (
+    SELECT 
+        s.seller_state AS state,
+        s.seller_id,
+        SUM(oi.price + oi.freight_value) AS revenue
+    FROM sellers s
+    JOIN order_items oi ON s.seller_id = oi.seller_id
+    GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+    SELECT 
+        state,
+        seller_id,
+        revenue,
+        ROW_NUMBER() OVER(PARTITION BY state ORDER BY revenue DESC) as rn
+    FROM seller_revenues
+)
+SELECT 
+    state,
+    seller_id,
+    revenue
+FROM ranked_sellers
+WHERE rn = 1","SELECT seller_state, seller_id, revenue FROM ( SELECT s.seller_state, s.seller_id, SUM(oi.price) AS revenue, ROW_NUMBER() OVER (PARTITION BY s.seller_state ORDER BY SUM(oi.price) DESC) AS rn FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state, s.seller_id ) x WHERE rn = 1;"
+C0_names_only,1,H07,hard,date_misinterpretation,,2017 ke har mahine mein sab se zyada revenue wali category English naam mein batao (mahina YYYY-MM format mein).,ok,,"WITH monthly_category_revenue AS (
+    SELECT 
+        TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+        COALESCE(t.product_category_name_english, p.product_category_name) AS category,
+        SUM(oi.price + oi.freight_value) AS total_revenue
+    FROM orders o
+    JOIN order_items oi ON o.order_id = oi.order_id
+    JOIN products p ON oi.product_id = p.product_id
+    LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+    WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+      AND o.order_status = 'delivered'
+    GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'), COALESCE(t.product_category_name_english, p.product_category_name)
+),
+ranked_categories AS (
+    SELECT 
+        month,
+        category,
+        total_revenue,
+        ROW_NUMBER() OVER (PARTITION BY month ORDER BY total_revenue DESC) AS rn
+    FROM monthly_category_revenue
+)
+SELECT 
+    month,
+    category,
+    total_revenue AS revenue
+FROM ranked_categories
+WHERE rn = 1
+ORDER BY month","SELECT ym, category, revenue FROM ( SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS ym, t.product_category_name_english AS category, SUM(oi.price) AS revenue, ROW_NUMBER() OVER (PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') ORDER BY SUM(oi.price) DESC) AS rn FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 GROUP BY 1, 2 ) x WHERE rn = 1 ORDER BY ym;"
+C0_names_only,1,H09,hard,wrong_join,,Kitne orders aise hain jin ki total payment value un ke items ki (price + freight) ke total se 1 se zyada alag hai?,ok,,"SELECT COUNT(*) AS order_count
+FROM (
+    SELECT 
+        o.order_id,
+        COALESCE(SUM(op.payment_value), 0) AS total_payment,
+        COALESCE(SUM(oi.price + oi.freight_value), 0) AS total_items
+    FROM orders o
+    LEFT JOIN order_payments op ON o.order_id = op.order_id
+    LEFT JOIN order_items oi ON o.order_id = oi.order_id
+    GROUP BY o.order_id
+) sub
+WHERE ABS(total_payment - total_items) > 1","WITH i AS ( SELECT order_id, SUM(price + freight_value) AS items_total FROM order_items GROUP BY order_id ), p AS ( SELECT order_id, SUM(payment_value) AS paid FROM order_payments GROUP BY order_id ) SELECT COUNT(*) AS mismatched_orders FROM i JOIN p ON p.order_id = i.order_id WHERE ABS(p.paid - i.items_total) > 1;"
+C0_names_only,1,H11,hard,date_misinterpretation,,"Estimated date ke baad sab se zyada late deliver hone wale top 5 orders batao, delay din mein.",ok,,"SELECT 
+    order_id,
+    (order_delivered_customer_date::date - order_estimated_delivery_date::date) AS delay_days
+FROM orders
+WHERE order_status = 'delivered'
+  AND order_delivered_customer_date IS NOT NULL
+  AND order_estimated_delivery_date IS NOT NULL
+  AND order_delivered_customer_date > order_estimated_delivery_date
+ORDER BY delay_days DESC
+LIMIT 5","SELECT order_id, EXTRACT(EPOCH FROM (order_delivered_customer_date - order_estimated_delivery_date)) / 86400.0 AS delay_days FROM orders WHERE order_delivered_customer_date IS NOT NULL ORDER BY delay_days DESC LIMIT 5;"
+C1_full_schema,1,M01,medium,wrong_aggregation,,Revenue ke hisab se top 10 product categories English naam mein batao.,ok,,"SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS product_category, SUM(oi.price + oi.freight_value) AS total_revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name GROUP BY COALESCE(t.product_category_name_english, p.product_category_name) ORDER BY total_revenue DESC LIMIT 10","SELECT t.product_category_name_english AS category, SUM(oi.price) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name GROUP BY t.product_category_name_english ORDER BY revenue DESC LIMIT 10;"
+C1_full_schema,1,M03,medium,other_wrong_result,,Har seller state ka total revenue batao.,ok,,"SELECT s.seller_state, SUM(oi.price + oi.freight_value) AS total_revenue
+FROM sellers s
+JOIN order_items oi ON s.seller_id = oi.seller_id
+GROUP BY s.seller_state
+ORDER BY total_revenue DESC","SELECT s.seller_state, SUM(oi.price) AS revenue FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state;"
+C1_full_schema,1,H02,hard,wrong_aggregation,,"2017 ke har mahine ka revenue aur pichle mahine se growth percent batao (order purchase ke mahine ke hisab se, mahina YYYY-MM format mein).",ok,,"SELECT 
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+    SUM(oi.price + oi.freight_value) AS revenue,
+    ROUND(
+        (SUM(oi.price + oi.freight_value) - LAG(SUM(oi.price + oi.freight_value)) OVER (ORDER BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'))) 
+        * 100.0 / LAG(SUM(oi.price + oi.freight_value)) OVER (ORDER BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')), 
+        2
+    ) AS growth_percentage
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+ORDER BY month","WITH m AS ( SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS ym, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 GROUP BY 1 ) SELECT ym, revenue, 100.0 * (revenue - LAG(revenue) OVER (ORDER BY ym)) / LAG(revenue) OVER (ORDER BY ym) AS growth_pct FROM m ORDER BY ym;"
+C1_full_schema,1,H03,hard,other_wrong_result,,"Har seller state mein sab se zyada revenue wala seller batao (state, seller_id aur revenue ke saath).",ok,,"WITH seller_revenue AS (
+  SELECT 
+    s.seller_state,
+    s.seller_id,
+    SUM(oi.price + oi.freight_value) AS revenue
+  FROM sellers s
+  JOIN order_items oi ON s.seller_id = oi.seller_id
+  GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+  SELECT 
+    seller_state,
+    seller_id,
+    revenue,
+    ROW_NUMBER() OVER (PARTITION BY seller_state ORDER BY revenue DESC) AS rk
+  FROM seller_revenue
+)
+SELECT 
+  seller_state AS state,
+  seller_id,
+  revenue
+FROM ranked_sellers
+WHERE rk = 1","SELECT seller_state, seller_id, revenue FROM ( SELECT s.seller_state, s.seller_id, SUM(oi.price) AS revenue, ROW_NUMBER() OVER (PARTITION BY s.seller_state ORDER BY SUM(oi.price) DESC) AS rn FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state, s.seller_id ) x WHERE rn = 1;"
+C1_full_schema,1,H07,hard,date_misinterpretation,,2017 ke har mahine mein sab se zyada revenue wali category English naam mein batao (mahina YYYY-MM format mein).,ok,,"WITH monthly_category_revenue AS (
+  SELECT 
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+    COALESCE(t.product_category_name_english, p.product_category_name) AS product_category_english,
+    SUM(oi.price) AS total_revenue,
+    ROW_NUMBER() OVER (
+      PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') 
+      ORDER BY SUM(oi.price) DESC
+    ) AS rnk
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  JOIN products p ON oi.product_id = p.product_id
+  LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+    AND o.order_status = 'delivered'
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'), COALESCE(t.product_category_name_english, p.product_category_name)
+)
+SELECT 
+  month,
+  product_category_english AS category,
+  total_revenue
+FROM monthly_category_revenue
+WHERE rnk = 1
+ORDER BY month","SELECT ym, category, revenue FROM ( SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS ym, t.product_category_name_english AS category, SUM(oi.price) AS revenue, ROW_NUMBER() OVER (PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') ORDER BY SUM(oi.price) DESC) AS rn FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 GROUP BY 1, 2 ) x WHERE rn = 1 ORDER BY ym;"
+C1_full_schema,1,H09,hard,other_sql_error,,Kitne orders aise hain jin ki total payment value un ke items ki (price + freight) ke total se 1 se zyada alag hai?,error,"missing FROM-clause entry for table ""o""","SELECT COUNT(DISTINCT o.order_id) AS order_count
+FROM (
+  SELECT order_id, SUM(price + freight_value) AS total_items_value
+  FROM order_items
+  GROUP BY order_id
+) i
+JOIN (
+  SELECT order_id, SUM(payment_value) AS total_payment_value
+  FROM order_payments
+  GROUP BY order_id
+) p ON i.order_id = p.order_id
+WHERE ABS(p.total_payment_value - i.total_items_value) > 1","WITH i AS ( SELECT order_id, SUM(price + freight_value) AS items_total FROM order_items GROUP BY order_id ), p AS ( SELECT order_id, SUM(payment_value) AS paid FROM order_payments GROUP BY order_id ) SELECT COUNT(*) AS mismatched_orders FROM i JOIN p ON p.order_id = i.order_id WHERE ABS(p.paid - i.items_total) > 1;"
+C2_sample_rows,1,M03,medium,other_wrong_result,,Har seller state ka total revenue batao.,ok,,"SELECT s.seller_state, SUM(oi.price + oi.freight_value) AS total_revenue
+FROM sellers s
+JOIN order_items oi ON s.seller_id = oi.seller_id
+GROUP BY s.seller_state
+ORDER BY total_revenue DESC","SELECT s.seller_state, SUM(oi.price) AS revenue FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state;"
+C2_sample_rows,1,M12,medium,wrong_aggregation,,Kitne orders aise hain jin mein ek se zyada items hain?,ok,,SELECT count(DISTINCT order_id) AS total_orders_with_multiple_items FROM order_items GROUP BY order_id HAVING count(order_item_id) > 1,SELECT COUNT(*) AS multi_item_orders FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING COUNT(*) > 1) x;
+C2_sample_rows,1,H11,hard,date_misinterpretation,,"Estimated date ke baad sab se zyada late deliver hone wale top 5 orders batao, delay din mein.",ok,,"SELECT 
+    order_id,
+    EXTRACT(DAY FROM (order_delivered_customer_date - order_estimated_delivery_date)) AS delay_in_days
+FROM orders
+WHERE order_status = 'delivered'
+  AND order_delivered_customer_date > order_estimated_delivery_date
+ORDER BY delay_in_days DESC
+LIMIT 5","SELECT order_id, EXTRACT(EPOCH FROM (order_delivered_customer_date - order_estimated_delivery_date)) / 86400.0 AS delay_days FROM orders WHERE order_delivered_customer_date IS NOT NULL ORDER BY delay_days DESC LIMIT 5;"
+C3_descriptions,1,E09,easy,wrong_aggregation,,Kitne reviews mein 5 star score mila?,ok,,"SELECT COUNT(DISTINCT order_id) AS five_star_reviews_count
+FROM order_reviews
+WHERE review_score = 5",SELECT COUNT(*) AS five_star_reviews FROM order_reviews WHERE review_score = 5;
+C3_descriptions,1,E18,easy,wrong_aggregation,,Kitne reviews mein customer ne comment (message) likha hai?,ok,,SELECT COUNT(DISTINCT order_id) AS reviews_with_comments FROM order_reviews WHERE review_comment_message IS NOT NULL AND review_comment_message <> '',SELECT COUNT(*) AS reviews_with_comment FROM order_reviews WHERE review_comment_message IS NOT NULL;
+C3_descriptions,1,M20,medium,date_misinterpretation,,Jin orders ki delivery 2018 mein hui un mein se kitne orders ko review score 1 mila?,ok,,"SELECT COUNT(DISTINCT o.order_id) AS orders_count
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018
+  AND r.review_score = 1",SELECT COUNT(DISTINCT o.order_id) AS orders_count FROM orders o JOIN order_reviews r ON r.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018 AND r.review_score = 1;
+C4_few_shot,1,M20,medium,date_misinterpretation,,Jin orders ki delivery 2018 mein hui un mein se kitne orders ko review score 1 mila?,ok,,"SELECT COUNT(DISTINCT o.order_id) AS low_score_delivered_orders
+FROM orders o
+JOIN order_reviews r ON r.order_id = o.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018
+  AND r.review_score = 1",SELECT COUNT(DISTINCT o.order_id) AS orders_count FROM orders o JOIN order_reviews r ON r.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018 AND r.review_score = 1;
+C5_retry,1,M20,medium,date_misinterpretation,,Jin orders ki delivery 2018 mein hui un mein se kitne orders ko review score 1 mila?,ok,,"SELECT COUNT(DISTINCT o.order_id) AS low_score_delivered_orders
+FROM orders o
+JOIN order_reviews r ON r.order_id = o.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018
+  AND r.review_score = 1",SELECT COUNT(DISTINCT o.order_id) AS orders_count FROM orders o JOIN order_reviews r ON r.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018 AND r.review_score = 1;
+C0_names_only,2,E15,easy,other_wrong_result,,Sab se pehla order kis tareekh ko place hua?,ok,,SELECT MIN(order_purchase_timestamp)::date AS first_order_date FROM orders,SELECT MIN(order_purchase_timestamp) AS first_order FROM orders;
+C0_names_only,2,M01,medium,wrong_aggregation,,Revenue ke hisab se top 10 product categories English naam mein batao.,ok,,"SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS category_name, SUM(oi.price + oi.freight_value) AS total_revenue FROM order_items oi JOIN products p ON oi.product_id = p.product_id LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name GROUP BY COALESCE(t.product_category_name_english, p.product_category_name) ORDER BY total_revenue DESC LIMIT 10","SELECT t.product_category_name_english AS category, SUM(oi.price) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name GROUP BY t.product_category_name_english ORDER BY revenue DESC LIMIT 10;"
+C0_names_only,2,M03,medium,fanout_duplication,,Har seller state ka total revenue batao.,ok,,"SELECT s.seller_state, SUM(p.payment_value) AS total_revenue FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id JOIN order_payments p ON oi.order_id = p.order_id GROUP BY s.seller_state ORDER BY total_revenue DESC","SELECT s.seller_state, SUM(oi.price) AS revenue FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state;"
+C0_names_only,2,M14,medium,wrong_join,,Wo sellers batao jin ka total revenue 100000 se zyada hai.,ok,,"SELECT t1.seller_id, SUM(t2.price + t2.freight_value) AS total_revenue
+FROM sellers AS t1
+JOIN order_items AS t2 ON t1.seller_id = t2.seller_id
+GROUP BY t1.seller_id
+HAVING SUM(t2.price + t2.freight_value) > 100000","SELECT seller_id, SUM(price) AS revenue FROM order_items GROUP BY seller_id HAVING SUM(price) > 100000;"
+C0_names_only,2,M15,medium,date_misinterpretation,,2018 mein delivered orders ka har mahine (1 se 12) ka revenue batao.,ok,,"SELECT 
+    EXTRACT(MONTH FROM o.order_approved_at) AS month,
+    SUM(oi.price + oi.freight_value) AS revenue
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.order_id = oi.order_id
+WHERE 
+    o.order_status = 'delivered'
+    AND EXTRACT(YEAR FROM o.order_approved_at) = 2018
+GROUP BY 
+    EXTRACT(MONTH FROM o.order_approved_at)
+ORDER BY 
+    month","SELECT EXTRACT(MONTH FROM o.order_purchase_timestamp) AS month, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.order_status = 'delivered' AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018 GROUP BY 1 ORDER BY 1;"
+C0_names_only,2,H01,hard,wrong_aggregation,,"Top 5 categories English naam mein batao, har ka revenue aur total revenue mein hissa percent mein (sirf un items ko ginein jin ki English category maujood ho).",ok,,"SELECT 
+    COALESCE(t.product_category_name_english, p.product_category_name) AS category_name,
+    SUM(oi.price + oi.freight_value) AS revenue,
+    ROUND(
+        SUM(oi.price + oi.freight_value) * 100.0 / 
+        SUM(SUM(oi.price + oi.freight_value)) OVER (), 2
+    ) AS percentage_share
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+ORDER BY revenue DESC
+LIMIT 5","SELECT category, revenue, 100.0 * revenue / SUM(revenue) OVER () AS revenue_share_pct FROM ( SELECT t.product_category_name_english AS category, SUM(oi.price) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name GROUP BY t.product_category_name_english ) x ORDER BY revenue DESC LIMIT 5;"
+C0_names_only,2,H02,hard,wrong_join,,"2017 ke har mahine ka revenue aur pichle mahine se growth percent batao (order purchase ke mahine ke hisab se, mahina YYYY-MM format mein).",ok,,"WITH monthly_revenue AS (
+    SELECT 
+        TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS order_month,
+        SUM(p.payment_value) AS revenue
+    FROM 
+        orders o
+    JOIN 
+        order_payments p ON o.order_id = p.order_id
+    WHERE 
+        EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+    GROUP BY 
+        TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+),
+revenue_with_lag AS (
+    SELECT 
+        order_month,
+        revenue,
+        LAG(revenue) OVER (ORDER BY order_month) AS prev_revenue
+    FROM 
+        monthly_revenue
+)
+SELECT 
+    order_month,
+    revenue,
+    CASE 
+        WHEN prev_revenue IS NULL OR prev_revenue = 0 THEN NULL
+        ELSE ROUND(((revenue - prev_revenue) / prev_revenue) * 100.0, 2)
+    END AS growth_percentage
+FROM 
+    revenue_with_lag
+ORDER BY 
+    order_month","WITH m AS ( SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS ym, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 GROUP BY 1 ) SELECT ym, revenue, 100.0 * (revenue - LAG(revenue) OVER (ORDER BY ym)) / LAG(revenue) OVER (ORDER BY ym) AS growth_pct FROM m ORDER BY ym;"
+C0_names_only,2,H03,hard,other_wrong_result,,"Har seller state mein sab se zyada revenue wala seller batao (state, seller_id aur revenue ke saath).",ok,,"WITH seller_revenue AS (
+    SELECT 
+        s.seller_state AS state,
+        s.seller_id,
+        SUM(oi.price + oi.freight_value) AS revenue
+    FROM sellers s
+    JOIN order_items oi ON s.seller_id = oi.seller_id
+    GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+    SELECT 
+        state,
+        seller_id,
+        revenue,
+        ROW_NUMBER() OVER (PARTITION BY state ORDER BY revenue DESC) as rn
+    FROM seller_revenue
+)
+SELECT 
+    state,
+    seller_id,
+    revenue
+FROM ranked_sellers
+WHERE rn = 1","SELECT seller_state, seller_id, revenue FROM ( SELECT s.seller_state, s.seller_id, SUM(oi.price) AS revenue, ROW_NUMBER() OVER (PARTITION BY s.seller_state ORDER BY SUM(oi.price) DESC) AS rn FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state, s.seller_id ) x WHERE rn = 1;"
+C0_names_only,2,H07,hard,date_misinterpretation,,2017 ke har mahine mein sab se zyada revenue wali category English naam mein batao (mahina YYYY-MM format mein).,ok,,"WITH monthly_category_revenue AS (
+    SELECT 
+        TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+        COALESCE(t.product_category_name_english, p.product_category_name) AS category,
+        SUM(oi.price + oi.freight_value) AS total_revenue
+    FROM orders o
+    JOIN order_items oi ON o.order_id = oi.order_id
+    JOIN products p ON oi.product_id = p.product_id
+    LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+    WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+      AND o.order_status = 'delivered'
+    GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'), COALESCE(t.product_category_name_english, p.product_category_name)
+),
+ranked_categories AS (
+    SELECT 
+        month,
+        category,
+        total_revenue,
+        ROW_NUMBER() OVER (PARTITION BY month ORDER BY total_revenue DESC) as rnk
+    FROM monthly_category_revenue
+)
+SELECT 
+    month,
+    category,
+    total_revenue
+FROM ranked_categories
+WHERE rnk = 1
+ORDER BY month","SELECT ym, category, revenue FROM ( SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS ym, t.product_category_name_english AS category, SUM(oi.price) AS revenue, ROW_NUMBER() OVER (PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') ORDER BY SUM(oi.price) DESC) AS rn FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 GROUP BY 1, 2 ) x WHERE rn = 1 ORDER BY ym;"
+C1_full_schema,2,M01,medium,other_wrong_result,,Revenue ke hisab se top 10 product categories English naam mein batao.,ok,,"SELECT 
+    COALESCE(t.product_category_name_english, p.product_category_name) AS product_category_name_english,
+    SUM(oi.price + oi.freight_value) AS total_revenue
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+ORDER BY total_revenue DESC
+LIMIT 10","SELECT t.product_category_name_english AS category, SUM(oi.price) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name GROUP BY t.product_category_name_english ORDER BY revenue DESC LIMIT 10;"
+C1_full_schema,2,M03,medium,other_wrong_result,,Har seller state ka total revenue batao.,ok,,"SELECT s.seller_state, SUM(oi.price + oi.freight_value) AS total_revenue
+FROM sellers s
+JOIN order_items oi ON s.seller_id = oi.seller_id
+GROUP BY s.seller_state
+ORDER BY total_revenue DESC","SELECT s.seller_state, SUM(oi.price) AS revenue FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state;"
+C1_full_schema,2,H02,hard,date_misinterpretation,,"2017 ke har mahine ka revenue aur pichle mahine se growth percent batao (order purchase ke mahine ke hisab se, mahina YYYY-MM format mein).",ok,,"WITH monthly_revenue AS (
+  SELECT 
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS order_month,
+    SUM(oi.price + oi.freight_value) AS revenue
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+),
+lagged_revenue AS (
+  SELECT 
+    order_month,
+    revenue,
+    LAG(revenue) OVER (ORDER BY order_month) AS prev_revenue
+  FROM monthly_revenue
+)
+SELECT 
+  order_month,
+  revenue,
+  ROUND(
+    CASE 
+      WHEN prev_revenue IS NULL OR prev_revenue = 0 THEN NULL 
+      ELSE ((revenue - prev_revenue) / prev_revenue) * 100 
+    END, 2
+  ) AS growth_percentage
+FROM lagged_revenue
+ORDER BY order_month","WITH m AS ( SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS ym, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 GROUP BY 1 ) SELECT ym, revenue, 100.0 * (revenue - LAG(revenue) OVER (ORDER BY ym)) / LAG(revenue) OVER (ORDER BY ym) AS growth_pct FROM m ORDER BY ym;"
+C2_sample_rows,2,M01,medium,other_wrong_result,,Revenue ke hisab se top 10 product categories English naam mein batao.,ok,,"SELECT 
+    COALESCE(t.product_category_name_english, p.product_category_name) AS category_name,
+    SUM(oi.price + oi.freight_value) AS total_revenue
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+GROUP BY COALESCE(t.product_category_name_english, p.product_category_name)
+ORDER BY total_revenue DESC
+LIMIT 10","SELECT t.product_category_name_english AS category, SUM(oi.price) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name GROUP BY t.product_category_name_english ORDER BY revenue DESC LIMIT 10;"
+C2_sample_rows,2,M03,medium,other_wrong_result,,Har seller state ka total revenue batao.,ok,,"SELECT s.seller_state, SUM(oi.price + oi.freight_value) AS total_revenue
+FROM sellers s
+JOIN order_items oi ON s.seller_id = oi.seller_id
+GROUP BY s.seller_state
+ORDER BY total_revenue DESC","SELECT s.seller_state, SUM(oi.price) AS revenue FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state;"
+C2_sample_rows,2,M12,medium,wrong_aggregation,,Kitne orders aise hain jin mein ek se zyada items hain?,ok,,SELECT count(DISTINCT order_id) AS total_orders_with_multiple_items FROM order_items GROUP BY order_id HAVING count(order_item_id) > 1,SELECT COUNT(*) AS multi_item_orders FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING COUNT(*) > 1) x;
+C2_sample_rows,2,H03,hard,other_wrong_result,,"Har seller state mein sab se zyada revenue wala seller batao (state, seller_id aur revenue ke saath).",ok,,"WITH seller_revenue AS (
+  SELECT 
+    s.seller_state,
+    s.seller_id,
+    SUM(oi.price + oi.freight_value) AS revenue
+  FROM sellers s
+  JOIN order_items oi ON s.seller_id = oi.seller_id
+  GROUP BY s.seller_state, s.seller_id
+),
+ranked_sellers AS (
+  SELECT 
+    seller_state,
+    seller_id,
+    revenue,
+    ROW_NUMBER() OVER (PARTITION BY seller_state ORDER BY revenue DESC) AS rn
+  FROM seller_revenue
+)
+SELECT 
+  seller_state,
+  seller_id,
+  revenue
+FROM ranked_sellers
+WHERE rn = 1
+ORDER BY seller_state","SELECT seller_state, seller_id, revenue FROM ( SELECT s.seller_state, s.seller_id, SUM(oi.price) AS revenue, ROW_NUMBER() OVER (PARTITION BY s.seller_state ORDER BY SUM(oi.price) DESC) AS rn FROM order_items oi JOIN sellers s ON s.seller_id = oi.seller_id GROUP BY s.seller_state, s.seller_id ) x WHERE rn = 1;"
+C2_sample_rows,2,H07,hard,date_misinterpretation,,2017 ke har mahine mein sab se zyada revenue wali category English naam mein batao (mahina YYYY-MM format mein).,ok,,"WITH monthly_category_revenue AS (
+  SELECT
+    TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS month,
+    COALESCE(t.product_category_name_english, p.product_category_name) AS category,
+    SUM(oi.price + oi.freight_value) AS total_revenue,
+    ROW_NUMBER() OVER (
+      PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM')
+      ORDER BY SUM(oi.price + oi.freight_value) DESC
+    ) as rn
+  FROM orders o
+  JOIN order_items oi ON o.order_id = oi.order_id
+  JOIN products p ON oi.product_id = p.product_id
+  LEFT JOIN product_category_name_translation t ON p.product_category_name = t.product_category_name
+  WHERE o.order_purchase_timestamp >= '2017-01-01 00:00:00'
+    AND o.order_purchase_timestamp < '2018-01-01 00:00:00'
+  GROUP BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM'), COALESCE(t.product_category_name_english, p.product_category_name)
+)
+SELECT
+  month,
+  category,
+  total_revenue
+FROM monthly_category_revenue
+WHERE rn = 1
+ORDER BY month","SELECT ym, category, revenue FROM ( SELECT TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') AS ym, t.product_category_name_english AS category, SUM(oi.price) AS revenue, ROW_NUMBER() OVER (PARTITION BY TO_CHAR(o.order_purchase_timestamp, 'YYYY-MM') ORDER BY SUM(oi.price) DESC) AS rn FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 GROUP BY 1, 2 ) x WHERE rn = 1 ORDER BY ym;"
+C2_sample_rows,2,H11,hard,date_misinterpretation,,"Estimated date ke baad sab se zyada late deliver hone wale top 5 orders batao, delay din mein.",ok,,"SELECT 
+    order_id,
+    EXTRACT(DAY FROM (order_delivered_customer_date - order_estimated_delivery_date)) AS delay_in_days
+FROM orders
+WHERE order_status = 'delivered'
+  AND order_delivered_customer_date IS NOT NULL
+  AND order_estimated_delivery_date IS NOT NULL
+  AND order_delivered_customer_date > order_estimated_delivery_date
+ORDER BY delay_in_days DESC
+LIMIT 5","SELECT order_id, EXTRACT(EPOCH FROM (order_delivered_customer_date - order_estimated_delivery_date)) / 86400.0 AS delay_days FROM orders WHERE order_delivered_customer_date IS NOT NULL ORDER BY delay_days DESC LIMIT 5;"
+C3_descriptions,2,M06,medium,date_misinterpretation,,2017 ke har mahine (1 se 12) mein kitne orders place hue?,ok,,"SELECT 
+    TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month,
+    COUNT(order_id) AS total_orders
+FROM orders
+WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017
+GROUP BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM')
+ORDER BY month","SELECT EXTRACT(MONTH FROM order_purchase_timestamp) AS month, COUNT(*) AS orders_count FROM orders WHERE EXTRACT(YEAR FROM order_purchase_timestamp) = 2017 GROUP BY 1 ORDER BY 1;"
+C3_descriptions,2,M20,medium,date_misinterpretation,,Jin orders ki delivery 2018 mein hui un mein se kitne orders ko review score 1 mila?,ok,,"SELECT COUNT(DISTINCT o.order_id) AS total_orders
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'
+  AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018
+  AND r.review_score = 1",SELECT COUNT(DISTINCT o.order_id) AS orders_count FROM orders o JOIN order_reviews r ON r.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018 AND r.review_score = 1;

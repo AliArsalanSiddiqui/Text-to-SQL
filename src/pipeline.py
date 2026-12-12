@@ -85,7 +85,7 @@ class Text2SQLPipeline:
         self.timeout_ms = timeout_ms or config.QUERY_TIMEOUT_MS
 
     def ask(self, question: str, cfg: PipelineConfig = BEST_CONFIG, run_id: int = 0,
-            explain: bool = False) -> PipelineResult:
+            explain: bool = False, lang: str = "ur") -> PipelineResult:
         res = PipelineResult(question=question, config=cfg.name)
         schema_text = self.builder.build(cfg.context_options)
         user = build_user_prompt(schema_text, question, cfg.few_shot)
@@ -133,7 +133,7 @@ class Text2SQLPipeline:
 
         if explain and res.status == "ok":
             try:
-                sys_p, usr_p = build_explain_prompt(question, res.sql, res.columns, res.rows, res.truncated)
+                sys_p, usr_p = build_explain_prompt(question, res.sql, res.columns, res.rows, res.truncated, lang)
                 e = self.llm.generate(sys_p, usr_p, run_id)
                 res.explanation = e.text.strip()
                 res.prompt_tokens += e.prompt_tokens

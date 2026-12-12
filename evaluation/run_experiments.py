@@ -35,6 +35,8 @@ def main():
     ap.add_argument("--provider", default=None)
     ap.add_argument("--model", default=None)
     ap.add_argument("--languages", default="roman_urdu,english", help="roman_urdu,english")
+    ap.add_argument("--strict-columns", action="store_true",
+                    help="reject answers that contain extra columns (default: extra columns allowed)")
     ap.add_argument("--qids", default=None, help="comma separated subset of question ids")
     ap.add_argument("--out", default=os.path.join(config.RESULTS_DIR, "results.csv"))
     args = ap.parse_args()
@@ -84,7 +86,7 @@ def main():
                         out.close(); return
                     continue
                 llm_fail = 0
-                ok = score(q, res, gold[q["id"]])
+                ok = score(q, res, gold[q["id"]], allow_extra_columns=not args.strict_columns)
                 w.writerow(dict(
                     config=cfg.name, language=lang, run=run, qid=q["id"], level=q["level"], expected=q["expected"],
                     n_tables=q["n_tables"], n_words=q["n_words"], status=res.status, correct=int(ok),

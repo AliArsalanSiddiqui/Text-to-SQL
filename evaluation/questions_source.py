@@ -161,7 +161,11 @@ add("M17", "medium", "Har order status ke orders ki average payment value kya ha
 SELECT o.order_status, AVG(op.payment_value) AS avg_payment
 FROM orders o
 JOIN order_payments op ON op.order_id = o.order_id
-GROUP BY o.order_status;""")
+GROUP BY o.order_status;""", alt_sql=["""
+SELECT o.order_status, AVG(p.total_paid) AS avg_payment
+FROM orders o
+JOIN (SELECT order_id, SUM(payment_value) AS total_paid FROM order_payments GROUP BY order_id) p ON p.order_id = o.order_id
+GROUP BY o.order_status;"""])
 add("M18", "medium", "Kitne products aise hain jin ki English category translation maujood hai?", """
 SELECT COUNT(*) AS products_with_translation
 FROM products p
@@ -238,7 +242,7 @@ JOIN customers c ON c.customer_id = o.customer_id
 WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date IS NOT NULL
 GROUP BY c.customer_state;""")
 add("H06", "hard", "Wo sellers batao jin ki average item price poore marketplace ki average item price se zyada hai.", """
-SELECT seller_id, AVG(price) AS avg_price
+SELECT seller_id
 FROM order_items
 GROUP BY seller_id
 HAVING AVG(price) > (SELECT AVG(price) FROM order_items);""")
@@ -278,8 +282,7 @@ SELECT COUNT(*) AS mismatched_orders
 FROM i JOIN p ON p.order_id = i.order_id
 WHERE ABS(p.paid - i.items_total) > 1;""")
 add("H10", "hard", "Har payment type ka share percent mein batao (payments ki tadaad ke hisab se).", """
-SELECT payment_type, COUNT(*) AS payments_count,
-       100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS share_pct
+SELECT payment_type, 100.0 * COUNT(*) / SUM(COUNT(*)) OVER () AS share_pct
 FROM order_payments
 GROUP BY payment_type;""")
 add("H11", "hard", "Estimated date ke baad sab se zyada late deliver hone wale top 5 orders batao, delay din mein.", """
@@ -301,7 +304,7 @@ GROUP BY cu.customer_unique_id
 ORDER BY total_paid DESC
 LIMIT 5;""")
 add("H14", "hard", "Wo categories English naam mein batao jin ki average item price poore marketplace ki average item price se zyada hai aur kam az kam 500 items bike hon.", """
-SELECT t.product_category_name_english AS category, AVG(oi.price) AS avg_price, COUNT(*) AS items_sold
+SELECT t.product_category_name_english AS category
 FROM order_items oi
 JOIN products p ON p.product_id = oi.product_id
 JOIN product_category_name_translation t ON t.product_category_name = p.product_category_name

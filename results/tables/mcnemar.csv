@@ -1,0 +1,11 @@
+comparison,kind,a_only_right,b_only_right,p_value,p_holm,significant_0.05
+C0_names_only -> C1_full_schema,consecutive,1,6,0.125,0.625,False
+C1_full_schema -> C2_sample_rows,consecutive,3,3,1.0,1.0,False
+C2_sample_rows -> C3_descriptions,consecutive,2,5,0.453125,1.0,False
+C3_descriptions -> C4_few_shot,consecutive,0,2,0.5,1.0,False
+C4_few_shot -> C5_retry,consecutive,0,0,1.0,1.0,False
+C0_names_only -> C1_full_schema,vs_baseline,1,6,0.125,,False
+C0_names_only -> C2_sample_rows,vs_baseline,2,7,0.1796875,,False
+C0_names_only -> C3_descriptions,vs_baseline,1,9,0.021484375,,True
+C0_names_only -> C4_few_shot,vs_baseline,0,10,0.001953125,,True
+C0_names_only -> C5_retry,vs_baseline,0,10,0.001953125,,True

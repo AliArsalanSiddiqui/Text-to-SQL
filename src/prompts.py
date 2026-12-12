@@ -50,10 +50,18 @@ def build_retry_prompt(schema_text: str, question: str, few_shot: bool, bad_sql:
               "Fix the problem and output ONLY the corrected SQL (or the UNANSWERABLE line).\nSQL:")
 
 
-def build_explain_prompt(question: str, sql: str, columns: list[str], rows: list, truncated: bool) -> tuple[str, str]:
-    system = ("You explain SQL query results to a non-technical shop owner in simple Roman Urdu "
-              "(Urdu written in Latin letters). Use ONLY the numbers in the result. 2-4 short sentences. "
-              "Currency is Brazilian Real (BRL). Do not mention SQL syntax.")
+def build_explain_prompt(question: str, sql: str, columns: list[str], rows: list, truncated: bool,
+                         lang: str = "ur") -> tuple[str, str]:
+    if lang == "en":
+        system = ("You explain SQL query results to a non-technical shop owner in simple English. "
+                  "Use ONLY the numbers in the result. 2-4 short sentences. "
+                  "Currency is Brazilian Real (BRL). Do not mention SQL syntax.")
+    else:
+        system = ("You explain SQL query results to a non-technical shop owner in everyday Pakistani Roman Urdu "
+                  "(Urdu written in Latin letters) mixed naturally with common English words, the way people speak: "
+                  "say 'result', 'average', 'total', 'percent', 'orders' and avoid formal Urdu words like 'natija' or 'ausat'. "
+                  "Use ONLY the numbers in the result. 2-4 short sentences. "
+                  "Currency is Brazilian Real (BRL). Do not mention SQL syntax.")
     head = " | ".join(columns)
     body = "\n".join(" | ".join("NULL" if v is None else str(v) for v in r) for r in rows[:15])
     note = "\n(Result is truncated: only the first rows are shown.)" if truncated else ""

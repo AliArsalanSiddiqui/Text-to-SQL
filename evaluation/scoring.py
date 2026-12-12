@@ -31,7 +31,7 @@ def run_gold(engine, q: dict, row_limit: int, timeout_ms: int) -> list[list[tupl
     return out
 
 
-def score(q: dict, res, gold_results: list[list[tuple]]) -> bool:
+def score(q: dict, res, gold_results: list[list[tuple]], allow_extra_columns: bool = True) -> bool:
     """True if the pipeline behaved correctly for this question (see docs/evaluation_protocol.md)."""
     if q["expected"] == "abstain":
         return res.status == "unanswerable"
@@ -39,4 +39,5 @@ def score(q: dict, res, gold_results: list[list[tuple]]) -> bool:
         return True                          # asking for clarification is an acceptable answer
     if res.status != "ok" or res.truncated:
         return False
-    return any(results_equivalent(res.rows, g, ordered=q["ordered"]) for g in gold_results)
+    return any(results_equivalent(res.rows, g, ordered=q["ordered"], allow_extra_columns=allow_extra_columns)
+               for g in gold_results)

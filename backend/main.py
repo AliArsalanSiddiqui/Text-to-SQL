@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from src import config
-from src.service import EXAMPLE_QUESTIONS, answer, get_pipeline
+from src.service import EXAMPLES, answer, get_pipeline
 
 app = FastAPI(title="Roman-Urdu Text-to-SQL Assistant (Olist)", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=config.ALLOWED_ORIGINS,
@@ -31,6 +31,7 @@ def _rate_limit(request: Request):
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=config.MAX_QUESTION_CHARS)
     explain: bool = True
+    lang: str = Field(default="ur", pattern="^(ur|en)$")   # ur = Roman Urdu, en = English
 
 
 @app.get("/health")
@@ -39,8 +40,8 @@ def health():
 
 
 @app.get("/examples")
-def examples():
-    return {"examples": EXAMPLE_QUESTIONS}
+def examples(lang: str = "ur"):
+    return {"examples": EXAMPLES.get(lang, EXAMPLES["ur"])}
 
 
 @app.get("/warmup")
@@ -53,4 +54,4 @@ def warmup():
 @app.post("/ask")
 def ask(req: AskRequest, request: Request):
     _rate_limit(request)
-    return answer(req.question, explain=req.explain)
+    return answer(req.question, explain=req.explain, lang=req.lang)

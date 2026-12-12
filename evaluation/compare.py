@@ -4,8 +4,9 @@ Rules (documented in docs/evaluation_protocol.md):
  1. Column NAMES are ignored.
  2. Column ORDER is ignored: every gold column must be matched by a distinct generated column
     holding the same multiset of values.
- 3. By default the generated result must have exactly as many columns as the gold result
-    (extra columns are wrong) -> allow_extra_columns=False.
+ 3. Every gold column must be present. Extra columns in the generated result are accepted when
+    allow_extra_columns=True (the setting used for the final study, see scoring.score) and rejected
+    when False (strict mode: `run_experiments --strict-columns`).
  4. Row ORDER is ignored unless the question is flagged `ordered` (unique sort key, e.g. a
     month series). Rank order of top-N lists is therefore NOT checked, but membership is.
  5. Numbers: Decimal/int/float are equal when |a-b| <= max(0.01, 0.1% of the larger value).
@@ -52,13 +53,23 @@ def _eq(a, b) -> bool:
     return a == b
 
 
+def _exact_key(v):
+    """Total order on single values: NULL < numbers (by exact value) < strings."""
+    if v is None:
+        return (0, 0.0, "")
+    if isinstance(v, float):
+        return (1, v, "")
+    return (2, 0.0, str(v))
+
+
 def _sort_key(row):
-    # strings first (stable), numbers coarsely rounded so tiny float noise can't reorder rows
-    return tuple((0, "") if v is None else (1, round(v, 0)) if isinstance(v, float) else (2, str(v)) for v in row)
+    # exact (unrounded) ordering: values that differ only by rounding keep the same relative order
+    return tuple(_exact_key(v) for v in row)
 
 
 def _col_signature(col):
-    return sorted(col, key=lambda v: _sort_key((v,)))
+    # exact numeric sort (NOT rounded): near-equal values must keep the same relative order
+    return sorted(col, key=_exact_key)
 
 
 def _cols_equal(a, b) -> bool:

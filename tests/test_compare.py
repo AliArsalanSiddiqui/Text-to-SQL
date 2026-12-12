@@ -51,3 +51,20 @@ def test_joint_row_integrity():
 def test_empty_results():
     assert eq([], [])
     assert not eq([], [(1,)])
+
+
+def test_shuffled_rounded_averages_match():
+    gold = [("AC", 4.0494), ("SP", 4.1557), ("RJ", 3.9612), ("MG", 4.2301), ("BA", 3.9)]
+    gen = [(s, round(v, 2)) for s, v in reversed(gold)]
+    assert eq(gen, gold)
+    assert eq([(round(v, 2),) for _, v in reversed(gold)], [(v,) for _, v in gold])
+
+
+def test_avg_plus_count_columns_shuffled():
+    gold = [("AC", 4.0494, 12), ("SP", 4.1557, 7), ("RJ", 3.9612, 9), ("MG", 4.2301, 3)]
+    assert eq([(s, round(v, 2), n) for s, v, n in reversed(gold)], gold)
+
+
+def test_wrong_values_still_rejected():
+    gold = [("AC", 4.0494), ("SP", 4.1557), ("RJ", 3.9612)]
+    assert not eq([("AC", 4.0494), ("SP", 3.1557), ("RJ", 3.9612)], gold)

@@ -136,9 +136,14 @@ class LLMClient:
         budget = os.getenv("GEMINI_THINKING_BUDGET")  # e.g. "0" to switch thinking off on 2.5-flash
         if budget not in (None, ""):
             gen_cfg["thinkingConfig"] = {"thinkingBudget": int(budget)}
-        body = {"systemInstruction": {"parts": [{"text": system}]},
-                "contents": [{"role": "user", "parts": [{"text": user}]}],
-                "generationConfig": gen_cfg}
+        if os.getenv("GEMINI_MERGE_SYSTEM", "").lower() in ("1", "true", "yes"):
+            # Some models (e.g. Gemma) reject systemInstruction -> put the rules at the top of the user turn
+            body = {"contents": [{"role": "user", "parts": [{"text": system + "\n\n" + user}]}],
+                    "generationConfig": gen_cfg}
+        else:
+            body = {"systemInstruction": {"parts": [{"text": system}]},
+                    "contents": [{"role": "user", "parts": [{"text": user}]}],
+                    "generationConfig": gen_cfg}
         r = requests.post(url, json=body, headers={"x-goog-api-key": config.GEMINI_API_KEY}, timeout=self.timeout_s)
         r.raise_for_status()
         j = r.json()

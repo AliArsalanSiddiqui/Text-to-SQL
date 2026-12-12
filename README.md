@@ -9,7 +9,7 @@ Course: Introduction to Data Science Lab, Bahria University Karachi. Team: Ali A
 ```
 src/          config, db, validator (SELECT-only), schema_context, prompts, fewshot, llm (Gemini/Groq/Ollama), pipeline, service, load_data
 sql/          schema.sql, readonly_role.sql
-backend/      FastAPI (/ask, /health, /examples, /warmup) + rate limit
+backend/      FastAPI (/ask {question, explain, lang: ur|en}, /health, /examples?lang=, /warmup) + rate limit
 frontend/     streamlit_app.py  and  index.html (static, for Vercel)
 evaluation/   questions.json (62 questions in Roman Urdu AND English + gold SQL), compare, run_experiments, analyze, error_analysis, verify_gold
 notebooks/    01 profiling+EDA, 02 results analysis
@@ -36,9 +36,9 @@ Try `--qids E01,E02,M01 --runs 1` first to check quotas.
 ## Run the app
 ```
 uvicorn backend.main:app --reload --port 8000
-streamlit run frontend/streamlit_app.py        # BACKEND_URL set -> uses API; empty -> in-process
+streamlit run frontend/streamlit_app.py        # BACKEND_URL set -> uses API; empty -> in-process (English / Roman Urdu switch in the sidebar)
 ```
-Static UI: edit `frontend/config.js` with your backend URL and open `frontend/index.html` (or deploy `frontend/` on Vercel).
+Static UI (English / Roman Urdu toggle, dark mode, chart, copy-SQL, recent questions): edit `frontend/config.js` with your backend URL and open `frontend/index.html` (or deploy `frontend/` on Vercel).
 
 ## Deploy
 * Backend: Render free web service (`render.yaml`); set `DATABASE_URL_RO`, `GEMINI_API_KEY` in the dashboard. First request after idle is slow (spin-down).
